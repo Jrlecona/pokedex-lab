@@ -57,3 +57,27 @@ Use built-in ASP.NET Core platform services for the backend baseline:
 ### Reason
 
 These services provide consistent errors, diagnostics, and configuration safety without adding third-party infrastructure or coupling health checks to services that are not implemented yet.
+
+---
+
+## ADR-005
+
+### Decision
+
+The Vue application calls only the ASP.NET Core API. The Pokémon list uses native `fetch`, keeps pagination in the route query, and manages request state in a composable rather than Pinia.
+
+### Reason
+
+This preserves the backend integration boundary, browser navigation semantics, and a small dependency footprint.
+
+---
+
+## ADR-006
+
+### Decision
+
+The backend derives Pokémon identifiers from list resource URLs and generates official-artwork URLs without detail requests. Successful list responses are cached in process for 30 minutes by offset and limit.
+
+### Reason
+
+This avoids N+1 upstream requests while providing stable public DTOs and reducing repeated PokéAPI traffic.

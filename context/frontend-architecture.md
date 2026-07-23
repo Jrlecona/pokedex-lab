@@ -20,11 +20,20 @@ The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 - Pinia is registered for future cross-route state, with no placeholder stores.
 - Global styling uses a small token file and base stylesheet.
 - Component-specific styles remain scoped.
-- Native `fetch` is used locally by `AppStatus` for the backend health check.
+- A focused native `fetch` API layer calls only the backend and normalizes Problem Details and network failures.
 - Vite proxies relative `/api` and `/health` requests to the ASP.NET Core HTTPS development endpoint.
+
+## Pokémon list
+
+- `pokemonApi` requests the stable `/api/pokemon` contract.
+- `usePokemonList` owns server-list state, cancellation, stale-response protection, and retry behavior.
+- The Home route query owns the current page and supports refresh, back, and forward navigation.
+- Page size remains fixed at 20 for the initial list.
+- Pinia is intentionally not used for request-scoped Pokémon list state.
+- Presentational card, grid, pagination, loading, and error components cover all user-facing states.
 
 ## Testing
 
 - Vitest and Vue Test Utils cover components and route views without live services.
 - Playwright runs a Chromium application smoke test.
-- Browser-level health requests are intercepted in the basic end-to-end suite so it does not require the backend or PokéAPI.
+- Browser-level `/api/pokemon` requests are intercepted so end-to-end tests require neither the backend nor PokéAPI.

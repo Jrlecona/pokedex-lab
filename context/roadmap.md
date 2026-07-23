@@ -37,13 +37,19 @@
 
 ## Phase 5: Pokémon List
 
-**Status:** Next
+- Paginated backend list endpoint
+- Isolated typed PokéAPI integration
+- In-memory list caching
+- Vue list, route pagination, and user-facing states
+- Unit, integration, component, and end-to-end tests
+
+**Status:** Completed
 
 ---
 
 ## Phase 6: Pokémon Details
 
-**Status:** Pending
+**Status:** Next
 
 ---
 
