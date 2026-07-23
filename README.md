@@ -35,3 +35,19 @@ context/          Project context for developers and agents
 ```
 
 The source, test, and documentation directories will be added as their roadmap phases begin. The `context/` directory contains the current project overview, status, roadmap, architecture, and architectural decisions.
+
+## Run the backend locally
+
+Start the API with the HTTPS development profile:
+
+```shell
+dotnet run --project src/backend/Pokedex.Api --launch-profile https
+```
+
+In the Development environment:
+
+- Swagger UI is available at <https://localhost:7191/swagger>.
+- The built-in OpenAPI document is available at <https://localhost:7191/openapi/v1.json>.
+- The health check is available at <https://localhost:7191/health>.
+
+Swagger UI and the OpenAPI document are not exposed in Production.

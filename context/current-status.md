@@ -6,8 +6,8 @@ Phase 2, Backend Foundation, is complete. Phase 3, Vue Application, is next.
 
 ## Active task
 
-- Task: Define branch and pull request workflow
-- Branch: `docs/add-pull-request-workflow`
+- Task: Add Development-only Swagger UI
+- Branch: `feature/add-swagger-ui`
 - Status: Verified; branch pushed
 - Pull request: Not created because GitHub CLI is unavailable
 
@@ -24,6 +24,8 @@ Phase 2, Backend Foundation, is complete. Phase 3, Vue Application, is next.
 - Unit and integration test projects
 - API baseline with controllers, OpenAPI, HTTPS redirection, and health checks
 - Health-check integration test
+- Development-only Swagger UI backed by the built-in OpenAPI document
+- Integration coverage for Development and Production API documentation behavior
 
 ## Verification
 
@@ -34,17 +36,17 @@ The backend solution has successfully passed:
 - `dotnet test Pokedex.slnx`
 - `dotnet format Pokedex.slnx --verify-no-changes`
 
-The active workflow task passed:
+The Swagger UI task passed:
 
+- `dotnet restore`
+- `dotnet build Pokedex.slnx`
+- `dotnet test Pokedex.slnx`
+- `dotnet format Pokedex.slnx --verify-no-changes`
 - `git diff --check`
-- Markdown fence validation
-- Required reading-order and file-existence validation
-- Workflow consistency review
-- Repository structure review
 
 ## Remaining work
 
-- Create and review the branch and pull request workflow pull request
+- Create and review the Swagger UI pull request
 - Create the Vue application
 - Implement Pokémon features
 - Integrate PokéAPI through the backend
