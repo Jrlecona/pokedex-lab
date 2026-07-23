@@ -8,8 +8,8 @@ Phase 2, Backend Foundation, is complete. Phase 3, Vue Application, is next.
 
 - Task: Define branch and pull request workflow
 - Branch: `docs/add-pull-request-workflow`
-- Status: Verified; awaiting pull request creation
-- Pull request: Not created yet
+- Status: Verified; branch pushed
+- Pull request: Not created because GitHub CLI is unavailable
 
 ## Completed work
 
