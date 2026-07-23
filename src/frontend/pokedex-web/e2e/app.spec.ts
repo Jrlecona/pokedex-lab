@@ -14,7 +14,29 @@ const ivysaur = {
   imageUrl: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E',
 }
 
-test('browses paginated Pokémon and preserves browser history', async ({ page }) => {
+const pikachuDetails = {
+  id: 25,
+  name: 'pikachu',
+  displayName: 'Pikachu',
+  imageUrl: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E',
+  height: { decimetres: 4, metres: 0.4 },
+  weight: { hectograms: 60, kilograms: 6 },
+  types: [{ name: 'electric', slot: 1 }],
+  abilities: [
+    { name: 'static', displayName: 'Static', isHidden: false },
+    { name: 'lightning-rod', displayName: 'Lightning Rod', isHidden: true },
+  ],
+  stats: {
+    hp: 35,
+    attack: 55,
+    defense: 40,
+    specialAttack: 50,
+    specialDefense: 50,
+    speed: 90,
+  },
+}
+
+async function mockList(page: import('@playwright/test').Page) {
   await page.route('**/api/pokemon?**', async (route) => {
     const requestedPage = new URL(route.request().url()).searchParams.get('page')
     await route.fulfill({
@@ -29,7 +51,10 @@ test('browses paginated Pokémon and preserves browser history', async ({ page }
       }),
     })
   })
+}
 
+test('browses paginated Pokémon and preserves browser history', async ({ page }) => {
+  await mockList(page)
   await page.goto('/')
 
   await expect(page.getByRole('heading', { name: 'Pokedex Lab' })).toBeVisible()
@@ -81,4 +106,100 @@ test('recovers from an API error and keeps unknown-route behavior', async ({ pag
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   await page.getByRole('link', { name: 'Return to Home' }).click()
   await expect(page).toHaveURL('/?page=1')
+})
+
+test('navigates from the list to complete Pokémon details and back', async ({ page }) => {
+  await mockList(page)
+  await page.route('**/api/pokemon/bulbasaur', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ...pikachuDetails,
+        id: 1,
+        name: 'bulbasaur',
+        displayName: 'Bulbasaur',
+        imageUrl: bulbasaur.imageUrl,
+        height: { decimetres: 7, metres: 0.7 },
+        weight: { hectograms: 69, kilograms: 6.9 },
+        types: [
+          { name: 'grass', slot: 1 },
+          { name: 'poison', slot: 2 },
+        ],
+        abilities: [{ name: 'overgrow', displayName: 'Overgrow', isHidden: false }],
+      }),
+    })
+  })
+
+  await page.goto('/')
+  await page.getByRole('link', { name: /Bulbasaur/ }).click()
+
+  await expect(page).toHaveURL('/pokemon/bulbasaur')
+  await expect(page.getByRole('heading', { name: 'Bulbasaur', level: 1 })).toBeVisible()
+  await expect(page.getByAltText('Bulbasaur official artwork')).toBeVisible()
+  await expect(page.getByText('#001')).toBeVisible()
+  await expect(page.getByText('Grass')).toBeVisible()
+  await expect(page.getByText('Poison')).toBeVisible()
+  await expect(page.getByText('0.7 m')).toBeVisible()
+  await expect(page.getByText('6.9 kg')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Abilities' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Base stats' })).toBeVisible()
+  await expect(page.getByLabel('HP: 35')).toBeVisible()
+
+  await page.goBack()
+  await expect(page).toHaveURL('/?page=1')
+  await expect(page.getByRole('heading', { name: 'Bulbasaur' })).toBeVisible()
+})
+
+test('supports direct details, refresh, not found, retry, and route changes', async ({ page }) => {
+  let pikachuFailures = 0
+  await page.route('**/api/pokemon/*', async (route) => {
+    const identifier = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1)!)
+    if (identifier === 'missing') {
+      await route.fulfill({
+        status: 404,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ title: 'Pokémon not found.', status: 404 }),
+      })
+      return
+    }
+
+    if (identifier === 'retry' && pikachuFailures++ === 0) {
+      await route.fulfill({
+        status: 502,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ title: 'The Pokémon service is unavailable.', status: 502 }),
+      })
+      return
+    }
+
+    const isBulbasaur = identifier === 'bulbasaur'
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(
+        isBulbasaur
+          ? { ...pikachuDetails, id: 1, name: 'bulbasaur', displayName: 'Bulbasaur' }
+          : pikachuDetails,
+      ),
+    })
+  })
+
+  await page.goto('/pokemon/pikachu')
+  await expect(page.getByRole('heading', { name: 'Pikachu', level: 1 })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Pikachu', level: 1 })).toBeVisible()
+
+  await page.goto('/pokemon/missing')
+  await expect(page.getByRole('heading', { name: 'Pokémon not found' })).toBeVisible()
+  await expect(page.getByText(/missing/)).toBeVisible()
+
+  await page.goto('/pokemon/retry')
+  await expect(page.getByRole('alert')).toContainText('The Pokémon service is unavailable.')
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('heading', { name: 'Pikachu', level: 1 })).toBeVisible()
+
+  await page.goto('/pokemon/pikachu')
+  await page.goto('/pokemon/bulbasaur')
+  await expect(page.getByRole('heading', { name: 'Bulbasaur', level: 1 })).toBeVisible()
 })
