@@ -23,7 +23,7 @@ The project is intended to practice:
 - Git-based development workflows
 - Responsible use of coding agents
 
-## Repository structure
+## Planned repository structure
 
 ```text
 src/backend/      .NET backend projects
@@ -31,4 +31,7 @@ src/frontend/     Vue frontend application
 tests/backend/    Backend automated tests
 tests/frontend/   Frontend and end-to-end tests
 docs/             Architecture and development documentation
-context/          External API context for developers and agents
+context/          Project context for developers and agents
+```
+
+The source, test, and documentation directories will be added as their roadmap phases begin. The `context/` directory contains the current project overview, status, roadmap, architecture, and architectural decisions.

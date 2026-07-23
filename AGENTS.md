@@ -38,8 +38,10 @@ Pokedex Lab is a learning-focused full-stack application using:
 
 - Use Vue 3 Composition API.
 - Use `<script setup lang="ts">`.
-- - - - - - - - - - - - call PokéAPI directly from the fron- - - - - - - - - - - - call PokéAPI directly from the fronponen- - - - - - -d -eusable.
--## Architect-## Architeaints
+- Do not call PokéAPI directly from the frontend.
+- Keep components focused and reusable.
+
+## Architecture constraints
 
 Do not introduce the following unless explicitly requested:
 
@@ -53,6 +55,9 @@ Do not introduce the following unless explicitly requested:
 
 ## Verification
 
-Backend changes must eventually pBackend changes must eventually pBackeo-changes
+Backend changes must pass:
+
+```shell
 dotnet build
 dotnet test
+```
