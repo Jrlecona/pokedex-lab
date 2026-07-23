@@ -23,6 +23,13 @@ The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 - A focused native `fetch` API layer calls only the backend and normalizes Problem Details and network failures.
 - Vite proxies relative `/api` and `/health` requests to the ASP.NET Core HTTPS development endpoint.
 
+## Visual design
+
+- The application shell evokes a handheld Pokédex through a red casing, indicator lights, and an inset data screen.
+- The Pokedex Lab wordmark uses local CSS, system display fonts, stroke, and shadow effects rather than a downloaded proprietary logo font.
+- Shared tokens define the device palette, screen surfaces, shadows, spacing, and accessible focus treatment.
+- Cards, controls, loading/error states, details panels, and type badges share the same responsive visual language.
+
 ## Pokémon list
 
 - `pokemonApi` requests the stable `/api/pokemon` contract.

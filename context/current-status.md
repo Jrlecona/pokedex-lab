@@ -6,10 +6,10 @@ Phase 6, Pokémon Details, is complete. Phase 7, Search, is next.
 
 ## Active task
 
-- Task: Implement Pokémon details vertical slice
-- Branch: `feature/pokemon-details`
+- Task: Apply Pokédex-inspired frontend visual design
+- Branch: `feature/pokedex-visual-design`
 - Status: Implemented and verified
-- Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
+- Pull request: Pending
 
 ## Completed work
 
@@ -41,6 +41,9 @@ Phase 6, Pokémon Details, is complete. Phase 7, Search, is next.
 - Route-driven Vue details page linked from Pokémon cards
 - Cancellation-safe details composable with distinct not-found and generic error states
 - Responsive, accessible details, abilities, and stats presentation
+- Responsive handheld Pokédex-inspired application shell and screen treatment
+- Original Pokémon-inspired CSS wordmark with no external font dependency
+- Restyled cards, controls, states, details panels, type badges, and mobile layout
 
 ## Verification
 
@@ -62,7 +65,7 @@ The backend suite contains 38 unit tests and 23 integration tests. The frontend 
 
 ## Remaining work
 
-- Create and review the Pokémon details pull request
+- Create and review the frontend visual-design pull request
 - Implement search
 - Expand resilience only when a later feature requires it
 - Add CI/CD
