@@ -14,22 +14,31 @@ The repository is organized by application layer, test type, project context, an
 │   ├── frontend-architecture.md
 │   ├── project-overview.md
 │   ├── repository-structure.md
-│   └── roadmap.md
+│   ├── roadmap.md
+│   └── pokeapi/
+│       └── pokemon-list.md
 ├── src/
 │   ├── backend/
 │   │   ├── Pokedex.Api/
+│   │   │   ├── Controllers/
 │   │   │   └── ErrorHandling/
 │   │   ├── Pokedex.Application/
+│   │   │   └── Pokemon/
 │   │   ├── Pokedex.Domain/
 │   │   └── Pokedex.Infrastructure/
-│   │       └── Configuration/
+│   │       ├── Configuration/
+│   │       └── PokeApi/
 │   └── frontend/
 │       └── pokedex-web/
 │           ├── e2e/
 │           ├── public/
 │           └── src/
 │               ├── assets/styles/
+│               ├── api/
+│               ├── composables/
 │               ├── components/common/
+│               ├── components/pokemon/
+│               ├── models/
 │               ├── router/
 │               └── views/
 ├── tests/
@@ -61,6 +70,8 @@ The repository is organized by application layer, test type, project context, an
 - `Pokedex.Infrastructure` contains external integration implementations and depends on Application.
 - `Pokedex.Api/ErrorHandling` contains centralized API exception handling.
 - `Pokedex.Infrastructure/Configuration` contains typed external-service configuration without client implementations.
+- `Pokedex.Application/Pokemon` contains the list use case, stable contracts, and mapping.
+- `Pokedex.Infrastructure/PokeApi` contains the typed client and private external response models.
 
 ## Tests
 
@@ -73,6 +84,9 @@ The repository is organized by application layer, test type, project context, an
 
 - `pokedex-web` is the Vue 3, TypeScript, and Vite application.
 - `components/common` contains reusable application-level components.
+- `components/pokemon` contains presentational Pokémon list components.
+- `api` and `models` define the backend HTTP boundary and TypeScript contracts.
+- `composables` owns view-facing request state and cancellation.
 - `router` defines the Home and Not Found routes.
 - `views` contains route-level views.
 - `assets/styles` contains global design tokens and base styles.
@@ -88,4 +102,4 @@ The repository is organized by application layer, test type, project context, an
 - `frontend-architecture.md` records the implemented frontend foundation and its constraints.
 - `decisions.md` records accepted and rejected architectural decisions.
 
-Feature-specific frontend directories will be added only when their vertical slices begin.
+The Pokémon list is the first feature-specific vertical slice represented in this structure.

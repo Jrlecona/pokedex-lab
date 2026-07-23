@@ -34,7 +34,7 @@ docs/             Architecture and development documentation
 context/          Project context for developers and agents
 ```
 
-The frontend and backend foundations are present. Additional feature and documentation directories will be added as their roadmap phases begin. The `context/` directory contains the current project overview, status, roadmap, architecture, and architectural decisions.
+The frontend and backend foundations and the first Pokémon list vertical slice are present. The `context/` directory contains the current project overview, status, roadmap, architecture, integration notes, and architectural decisions.
 
 ## Run the backend locally
 
@@ -69,7 +69,22 @@ Future PokéAPI integration is configured through:
 
 Configuration can be overridden through standard ASP.NET Core sources, including environment variables such as `PokeApi__BaseUrl` and `PokeApi__TimeoutSeconds`. Startup fails when the base URL is not an absolute HTTP/HTTPS URI or the timeout is outside 1–120 seconds.
 
-The configuration is validated now, but the PokéAPI client and external integration are not implemented yet. The `/health` endpoint remains process-only and does not call external services.
+The configuration drives a typed PokéAPI client used by the Pokémon list feature. The `/health` endpoint remains process-only and does not call external services.
+
+### Pokémon list endpoint
+
+`GET /api/pokemon` returns stable frontend-facing Pokémon models. It accepts:
+
+- `page`: optional one-based page number; default `1`, minimum `1`
+- `pageSize`: optional page size; default `20`, minimum `1`, maximum `100`
+
+Example:
+
+```shell
+curl --insecure "https://localhost:7191/api/pokemon?page=2&pageSize=10"
+```
+
+Invalid pagination returns HTTP 400 Problem Details. PokéAPI network and response failures return HTTP 502; configured timeouts return HTTP 504. Successful upstream list responses are cached in memory for 30 minutes by offset and limit.
 
 ## Frontend development
 
@@ -86,6 +101,21 @@ npm run dev
 
 Vite serves the application at <http://localhost:5173>. During local development, requests to `/api` and `/health` are proxied to the ASP.NET Core API at <https://localhost:7191>. The backend must be running for the live connectivity status to report that the API is available.
 
+The home page requests `/api/pokemon` through that proxy and displays a responsive card grid. Previous and Next controls store the current page in the URL query so refresh and browser navigation preserve pagination. The Vue application never calls PokéAPI directly.
+
+To run both applications, start the backend in one terminal and the frontend in another:
+
+```shell
+dotnet run --project src/backend/Pokedex.Api --launch-profile https
+```
+
+```shell
+nvm use
+cd src/frontend/pokedex-web
+npm install
+npm run dev
+```
+
 Frontend verification commands:
 
 ```shell
@@ -94,4 +124,13 @@ npm run type-check
 npm run test:unit
 npm run test:e2e
 npm run build
+```
+
+Backend verification from the repository root:
+
+```shell
+dotnet restore
+dotnet build Pokedex.slnx
+dotnet test Pokedex.slnx
+dotnet format Pokedex.slnx --verify-no-changes
 ```

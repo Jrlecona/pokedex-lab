@@ -21,6 +21,10 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Vue 3 frontend foundation with TypeScript, Router, Pinia, Vitest, and Playwright.
 - RFC 7807 Problem Details with centralized exception handling.
 - Startup-validated strongly typed PokéAPI configuration.
+- Paginated Pokémon list API with validation and stable public DTOs.
+- Typed PokéAPI client with 30-minute in-memory list caching and safe upstream error mapping.
+- Responsive Vue Pokémon grid with route-based pagination and complete loading, empty, and error states.
+- Backend, frontend, and browser coverage for the first end-to-end vertical slice.
 
 ### Changed
 
