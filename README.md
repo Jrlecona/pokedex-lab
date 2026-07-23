@@ -86,6 +86,22 @@ curl --insecure "https://localhost:7191/api/pokemon?page=2&pageSize=10"
 
 Invalid pagination returns HTTP 400 Problem Details. PokéAPI network and response failures return HTTP 502; configured timeouts return HTTP 504. Successful upstream list responses are cached in memory for 30 minutes by offset and limit.
 
+### Pokémon details endpoint
+
+`GET /api/pokemon/{nameOrId}` accepts a canonical name or positive numeric identifier. Names are case-insensitive and normalized before the backend calls PokéAPI.
+
+```shell
+curl --insecure "https://localhost:7191/api/pokemon/pikachu"
+curl --insecure "https://localhost:7191/api/pokemon/25"
+```
+
+The response contains stable Pokémon identity, official artwork, ordered types and abilities, hidden-ability information, and six named base stats. Measurements include explicit source and display units:
+
+- Height: decimetres and metres
+- Weight: hectograms and kilograms
+
+Invalid identifiers return HTTP 400 Problem Details, missing Pokémon return HTTP 404, upstream failures return HTTP 502, and timeouts return HTTP 504. Successful details are cached in memory for 24 hours by normalized identifier; failures and not-found responses are not cached.
+
 ## Frontend development
 
 The frontend requires Node.js 24, as defined in `.nvmrc`.
@@ -102,6 +118,8 @@ npm run dev
 Vite serves the application at <http://localhost:5173>. During local development, requests to `/api` and `/health` are proxied to the ASP.NET Core API at <https://localhost:7191>. The backend must be running for the live connectivity status to report that the API is available.
 
 The home page requests `/api/pokemon` through that proxy and displays a responsive card grid. Previous and Next controls store the current page in the URL query so refresh and browser navigation preserve pagination. The Vue application never calls PokéAPI directly.
+
+Each card links to `/pokemon/{name}`. The route supports direct navigation and refresh, displays explicit metric measurements, types, abilities, and base stats, and provides dedicated loading, not-found, retry, and image-fallback states.
 
 To run both applications, start the backend in one terminal and the frontend in another:
 

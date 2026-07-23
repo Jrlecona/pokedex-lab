@@ -36,3 +36,14 @@ Exception handling is registered before request logging and endpoint middleware 
 - Upstream failures map to safe 502 Problem Details; configured timeouts map to 504.
 - Vue uses native `fetch` against `/api/pokemon`, while `usePokemonList` owns loading, cancellation, stale-response protection, and retry behavior.
 - The route query owns one-based page state; Pinia is not used for server list state.
+
+## Pokémon details vertical slice
+
+- `PokemonController` delegates name-or-ID lookup to `IPokemonDetailsService`.
+- Application validates and normalizes identifiers and owns the public measurement, type, ability, and named-stat contracts.
+- Required stats are mapped by canonical name, never by external array position; missing or duplicate required stats are controlled upstream failures.
+- Infrastructure extends the existing typed client and keeps details JSON models private.
+- Successful details are cached for 24 hours by normalized identifier. Failures and 404 responses are not cached.
+- PokéAPI 404 is distinct from upstream failure and becomes safe public 404 Problem Details.
+- Vue cards use `RouterLink` to canonical-name routes.
+- `/pokemon/:nameOrId` drives `usePokemon`, which owns loading, retry, not-found classification, cancellation, and stale-response protection without Pinia.

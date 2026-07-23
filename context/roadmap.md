@@ -49,13 +49,19 @@
 
 ## Phase 6: Pokémon Details
 
-**Status:** Next
+- Name and numeric ID backend lookup
+- Stable details, measurement, type, ability, and stat contracts
+- Details caching and distinct 400/404/upstream failures
+- Route-driven Vue details page and card navigation
+- Unit, integration, component, and end-to-end tests
+
+**Status:** Completed
 
 ---
 
 ## Phase 7: Search
 
-**Status:** Pending
+**Status:** Next
 
 ---
 

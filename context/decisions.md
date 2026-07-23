@@ -81,3 +81,17 @@ The backend derives Pokémon identifiers from list resource URLs and generates o
 ### Reason
 
 This avoids N+1 upstream requests while providing stable public DTOs and reducing repeated PokéAPI traffic.
+
+---
+
+## ADR-007
+
+### Decision
+
+Pokémon details use the canonical name in frontend routes. The backend accepts canonical names or positive numeric identifiers and returns height in decimetres/metres and weight in hectograms/kilograms.
+
+Required stats are mapped by canonical name rather than source position. Successful details are cached in memory for 24 hours. Species descriptions and evolution chains remain separate future work.
+
+### Reason
+
+Readable routes, explicit units, named stat mapping, and isolated future endpoints keep the public contract stable and avoid ambiguous or order-dependent data.
