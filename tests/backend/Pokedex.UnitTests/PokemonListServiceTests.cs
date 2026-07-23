@@ -56,5 +56,12 @@ public sealed class PokemonListServiceTests
             Limit = limit;
             return Task.FromResult(result);
         }
+
+        public Task<PokemonDetailsSource?> GetPokemonDetailsAsync(
+            string normalizedNameOrId,
+            CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

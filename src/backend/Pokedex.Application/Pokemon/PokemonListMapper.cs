@@ -21,7 +21,7 @@ public static class PokemonListMapper
             throw new InvalidExternalResponseException("A Pokémon resource name was empty.");
         }
 
-        return new(id, name, FormatDisplayName(name), $"{ArtworkBaseUrl}/{id}.png");
+        return new(id, name, FormatDisplayName(name), CreateArtworkUrl(id));
     }
 
     /// <summary>Extracts a positive numeric identifier from the final resource URL segment.</summary>
@@ -51,5 +51,16 @@ public static class PokemonListMapper
             ' ',
             name.Split('-', StringSplitOptions.RemoveEmptyEntries)
                 .Select(part => char.ToUpperInvariant(part[0]) + part[1..]));
+    }
+
+    /// <summary>Creates the shared official-artwork URL for a positive Pokémon identifier.</summary>
+    public static string CreateArtworkUrl(int id)
+    {
+        if (id < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(id));
+        }
+
+        return $"{ArtworkBaseUrl}/{id}.png";
     }
 }

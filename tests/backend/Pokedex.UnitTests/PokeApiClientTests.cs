@@ -18,6 +18,28 @@ public sealed class PokeApiClientTests
           ]
         }
         """;
+    private const string ValidDetailsJson =
+        """
+        {
+          "id": 25,
+          "name": "pikachu",
+          "height": 4,
+          "weight": 60,
+          "types": [{ "slot": 1, "type": { "name": "electric" } }],
+          "abilities": [
+            { "slot": 1, "is_hidden": false, "ability": { "name": "static" } },
+            { "slot": 3, "is_hidden": true, "ability": { "name": "lightning-rod" } }
+          ],
+          "stats": [
+            { "base_stat": 35, "stat": { "name": "hp" } },
+            { "base_stat": 55, "stat": { "name": "attack" } },
+            { "base_stat": 40, "stat": { "name": "defense" } },
+            { "base_stat": 50, "stat": { "name": "special-attack" } },
+            { "base_stat": 50, "stat": { "name": "special-defense" } },
+            { "base_stat": 90, "stat": { "name": "speed" } }
+          ]
+        }
+        """;
 
     /// <summary>Verifies relative request construction and deserialization.</summary>
     [Fact]
@@ -93,6 +115,93 @@ public sealed class PokeApiClientTests
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => client.GetPokemonAsync(0, 20, cancellation.Token));
+    }
+
+    /// <summary>Verifies details requests support normalized names and numeric identifiers.</summary>
+    [Theory]
+    [InlineData("pikachu", "https://pokeapi.test/api/v2/pokemon/pikachu")]
+    [InlineData("25", "https://pokeapi.test/api/v2/pokemon/25")]
+    public async Task GetPokemonDetailsAsync_WithSuccess_UsesExpectedPathAndDeserializes(
+        string identifier,
+        string expectedUri)
+    {
+        var handler = new RecordingHandler(_ => JsonResponse(HttpStatusCode.OK, ValidDetailsJson));
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var client = CreateClient(handler, cache);
+
+        var result = await client.GetPokemonDetailsAsync(identifier, CancellationToken.None);
+
+        Assert.Equal(expectedUri, handler.RequestUri);
+        Assert.NotNull(result);
+        Assert.Equal(25, result.Id);
+        Assert.Equal("electric", Assert.Single(result.Types).Name);
+        Assert.True(result.Abilities[1].IsHidden);
+        Assert.Equal(6, result.Stats.Count);
+    }
+
+    /// <summary>Verifies details 404 responses are returned as not found and are not cached.</summary>
+    [Fact]
+    public async Task GetPokemonDetailsAsync_WithNotFound_ReturnsNullWithoutCaching()
+    {
+        var handler = new RecordingHandler(_ => JsonResponse(HttpStatusCode.NotFound, "{}"));
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var client = CreateClient(handler, cache);
+
+        Assert.Null(await client.GetPokemonDetailsAsync("missing", CancellationToken.None));
+        Assert.Null(await client.GetPokemonDetailsAsync("missing", CancellationToken.None));
+        Assert.Equal(2, handler.CallCount);
+    }
+
+    /// <summary>Verifies successful detail responses are cached.</summary>
+    [Fact]
+    public async Task GetPokemonDetailsAsync_RepeatedLookup_UsesCache()
+    {
+        var handler = new RecordingHandler(_ => JsonResponse(HttpStatusCode.OK, ValidDetailsJson));
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var client = CreateClient(handler, cache);
+
+        await client.GetPokemonDetailsAsync("pikachu", CancellationToken.None);
+        await client.GetPokemonDetailsAsync("pikachu", CancellationToken.None);
+
+        Assert.Equal(1, handler.CallCount);
+    }
+
+    /// <summary>Verifies details upstream and JSON failures remain controlled and uncached.</summary>
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError, "{}")]
+    [InlineData(HttpStatusCode.OK, "{ invalid")]
+    public async Task GetPokemonDetailsAsync_WithFailure_ThrowsWithoutCaching(
+        HttpStatusCode status,
+        string json)
+    {
+        var handler = new RecordingHandler(_ => JsonResponse(status, json));
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var client = CreateClient(handler, cache);
+
+        await Assert.ThrowsAnyAsync<ExternalServiceException>(
+            () => client.GetPokemonDetailsAsync("pikachu", CancellationToken.None));
+        await Assert.ThrowsAnyAsync<ExternalServiceException>(
+            () => client.GetPokemonDetailsAsync("pikachu", CancellationToken.None));
+        Assert.Equal(2, handler.CallCount);
+    }
+
+    /// <summary>Verifies details cancellation propagates unchanged.</summary>
+    [Fact]
+    public async Task GetPokemonDetailsAsync_WhenCallerCancels_PropagatesCancellation()
+    {
+        var handler = new RecordingHandler(
+            async (_, cancellationToken) =>
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                return JsonResponse(HttpStatusCode.OK, ValidDetailsJson);
+            });
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var client = CreateClient(handler, cache);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => client.GetPokemonDetailsAsync("pikachu", cancellation.Token));
     }
 
     private static PokeApiClient CreateClient(RecordingHandler handler, IMemoryCache cache)
