@@ -1,49 +1,61 @@
 # Current Status
 
-## Latest milestone
+## Current phase
 
-Backend foundation completed.
+Phase 2, Backend Foundation, is complete. Phase 3, Vue Application, is next.
 
-## Completed
+## Active task
 
-- GitHub repository created
-- Local repository cloned
-- Development environment configured:
-  - .NET 10 SDK
-  - Node
-  - Git
-  - VS Code
-- Repository foundation files created:
-  - `global.json`
-  - `Directory.Build.props`
-  - `.editorconfig`
-  - `.gitattributes`
-  - `.gitignore`
-  - `README.md`
-  - `CHANGELOG.md`
-  - `AGENTS.md`
-  - `Pokedex.slnx`
-- Project context documents created
-- Backend projects created:
+- Task: Define branch and pull request workflow
+- Branch: `docs/add-pull-request-workflow`
+- Status: Verified; awaiting pull request creation
+- Pull request: Not created yet
+
+## Completed work
+
+- Repository foundation and development environment configuration
+- Project context documents
+- Backend foundation projects:
   - `Pokedex.Api`
   - `Pokedex.Application`
   - `Pokedex.Domain`
   - `Pokedex.Infrastructure`
-- Backend project boundaries configured
-- Unit and integration test projects created
-- API baseline configured with controllers, OpenAPI, HTTPS redirection, and health checks
-- Health-check integration test added
-- Backend solution restore, build, tests, and formatting verified
+- Backend project boundaries
+- Unit and integration test projects
+- API baseline with controllers, OpenAPI, HTTPS redirection, and health checks
+- Health-check integration test
 
-## Not Started
+## Verification
 
-- Frontend application
-- Pokémon features
-- PokéAPI integration
-- CI/CD
-- Docker
-- Deployment
+The backend solution has successfully passed:
 
-## Current phase
+- `dotnet restore`
+- `dotnet build Pokedex.slnx`
+- `dotnet test Pokedex.slnx`
+- `dotnet format Pokedex.slnx --verify-no-changes`
 
-Phase 2, Backend Foundation, is complete. Phase 3, Vue Application, is next.
+The active workflow task passed:
+
+- `git diff --check`
+- Markdown fence validation
+- Required reading-order and file-existence validation
+- Workflow consistency review
+- Repository structure review
+
+## Remaining work
+
+- Create and review the branch and pull request workflow pull request
+- Create the Vue application
+- Implement Pokémon features
+- Integrate PokéAPI through the backend
+- Add CI/CD
+- Add Docker support
+- Deploy the application
+
+## Next recommended task
+
+After the workflow pull request is reviewed and merged, begin Phase 3 by creating the Vue application on a new dedicated branch.
+
+## Last updated
+
+July 23, 2026
