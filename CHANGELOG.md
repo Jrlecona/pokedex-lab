@@ -11,3 +11,8 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Initial repository structure.
 - .NET SDK and Node.js version configuration.
 - Shared repository formatting and build settings.
+- Backend foundation projects for API, Application, Domain, and Infrastructure.
+- Unit and integration test projects.
+- Health-check endpoint at `/health`.
+- OpenAPI support for the ASP.NET Core API.
+- Integration coverage for API startup and the health-check endpoint.

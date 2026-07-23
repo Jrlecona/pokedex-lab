@@ -1,2 +1,8 @@
 <Solution>
+  <Project Path="src/backend/Pokedex.Api/Pokedex.Api.csproj" />
+  <Project Path="src/backend/Pokedex.Application/Pokedex.Application.csproj" />
+  <Project Path="src/backend/Pokedex.Domain/Pokedex.Domain.csproj" />
+  <Project Path="src/backend/Pokedex.Infrastructure/Pokedex.Infrastructure.csproj" />
+  <Project Path="tests/backend/Pokedex.IntegrationTests/Pokedex.IntegrationTests.csproj" />
+  <Project Path="tests/backend/Pokedex.UnitTests/Pokedex.UnitTests.csproj" />
 </Solution>

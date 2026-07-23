@@ -2,7 +2,7 @@
 
 ## Latest milestone
 
-Initial repository setup completed.
+Backend foundation completed.
 
 ## Completed
 
@@ -24,16 +24,26 @@ Initial repository setup completed.
   - `AGENTS.md`
   - `Pokedex.slnx`
 - Project context documents created
+- Backend projects created:
+  - `Pokedex.Api`
+  - `Pokedex.Application`
+  - `Pokedex.Domain`
+  - `Pokedex.Infrastructure`
+- Backend project boundaries configured
+- Unit and integration test projects created
+- API baseline configured with controllers, OpenAPI, HTTPS redirection, and health checks
+- Health-check integration test added
+- Backend solution restore, build, tests, and formatting verified
 
 ## Not Started
 
-- Backend projects
 - Frontend application
-- Automated tests
+- Pokémon features
+- PokéAPI integration
 - CI/CD
 - Docker
 - Deployment
 
 ## Current phase
 
-Phase 1, Repository Foundation, is complete. Phase 2, Backend Foundation, is next.
+Phase 2, Backend Foundation, is complete. Phase 3, Vue Application, is next.
