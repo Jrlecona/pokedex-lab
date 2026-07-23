@@ -34,7 +34,7 @@ docs/             Architecture and development documentation
 context/          Project context for developers and agents
 ```
 
-The frontend and backend foundations and the Pokémon list, details, and search vertical slices are present. The `context/` directory contains the current project overview, status, roadmap, architecture, integration notes, and architectural decisions.
+The frontend and backend foundations and the Pokémon list, details, search, and persisted favorites vertical slices are present. The `context/` directory contains the current project overview, status, roadmap, architecture, integration notes, and architectural decisions.
 
 ## Run the backend locally
 
@@ -120,6 +120,39 @@ Text results rank exact names first, then names beginning with the query, then o
 
 The backend builds a lightweight searchable index from controlled pages of the PokéAPI resource list and caches only a complete index for 24 hours. It does not fetch details for individual search results.
 
+### Persisted favorites
+
+Favorites use Entity Framework Core and a local SQLite database. The default connection string is `Data Source=pokedex.db` under `ConnectionStrings:PokedexDatabase`. Override it through standard ASP.NET Core configuration such as `ConnectionStrings__PokedexDatabase`. Runtime `.db`, `.db-wal`, and `.db-shm` files are ignored by Git.
+
+Restore the pinned EF tool and apply migrations before starting the API:
+
+```shell
+dotnet tool restore
+dotnet ef database update \
+  --project src/backend/Pokedex.Infrastructure \
+  --startup-project src/backend/Pokedex.Api
+```
+
+Create future tracked migrations with:
+
+```shell
+dotnet ef migrations add <MigrationName> \
+  --project src/backend/Pokedex.Infrastructure \
+  --startup-project src/backend/Pokedex.Api \
+  --output-dir Persistence/Migrations
+```
+
+The application does not use `EnsureCreated` or automatically apply migrations at startup.
+
+Favorites are one shared local collection because authentication is not implemented. SQLite stores only the Pokémon ID, canonical name, display name, artwork URL, and server-assigned creation time. PokéAPI remains authoritative.
+
+- `GET /api/favorites` returns favorites newest first.
+- `GET /api/favorites/{pokemonId}` returns one favorite or 404 Problem Details.
+- `POST /api/favorites` returns 201 when created and 200 when already saved.
+- `DELETE /api/favorites/{pokemonId}` returns 204 whether or not it existed.
+
+To reset development data, stop the API and remove its SQLite database plus matching WAL/SHM files, then reapply migrations. This permanently deletes local favorites, so back up the database first if its data matters.
+
 ## Frontend development
 
 The frontend requires Node.js 24, as defined in `.nvmrc`.
@@ -136,6 +169,8 @@ npm run dev
 Vite serves the application at <http://localhost:5173>. During local development, requests to `/api` and `/health` are proxied to the ASP.NET Core API at <https://localhost:7191>. The backend must be running for the live connectivity status to report that the API is available.
 
 The home page requests `/api/pokemon` through that proxy and displays a responsive card grid. Its search field waits 300 milliseconds after typing before requesting `/api/pokemon/search`. Search and pagination state use `/?query=pika&page=1`; new and cleared searches reset to page 1, while pagination preserves the query. Refresh and browser back/forward restore both values. The Vue application never calls PokéAPI directly.
+
+Favorite controls on cards and details use a shared Pinia store backed by SQLite through the Favorites API. `/favorites` renders stored snapshots without detail requests. The backend database—not localStorage—is authoritative.
 
 Each card links to `/pokemon/{name}`. The route supports direct navigation and refresh, displays explicit metric measurements, types, abilities, and base stats, and provides dedicated loading, not-found, retry, and image-fallback states.
 

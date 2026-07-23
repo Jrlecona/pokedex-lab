@@ -74,13 +74,20 @@
 
 ## Phase 8: Favorites
 
-**Status:** Next
+- EF Core and SQLite persistence with an initial migration
+- One shared local collection because authentication is not implemented
+- Lightweight snapshots with unique Pokémon IDs
+- Idempotent Favorites API
+- Pinia synchronization across list, search, details, and Favorites view
+- Unit, relational, integration, component, and end-to-end tests
+
+**Status:** Completed
 
 ---
 
 ## Phase 9: Docker
 
-**Status:** Pending
+**Status:** Next
 
 ---
 

@@ -2,14 +2,14 @@
 
 ## Current phase
 
-Phase 7, Pokémon Search, is complete. Phase 8, Favorites, is next.
+Phase 8, Persisted Pokémon Favorites, is complete. Phase 9, Docker, is next.
 
 ## Active task
 
-- Task: Implement Pokémon search vertical slice
-- Branch: `feature/pokemon-search`
+- Task: Implement persisted Pokémon favorites
+- Branch: `feature/persisted-favorites`
 - Status: Implemented and verified
-- Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
+- Pull request: Pending commit, push, and creation
 
 ## Completed work
 
@@ -53,11 +53,24 @@ Phase 7, Pokémon Search, is complete. Phase 8, Favorites, is next.
 - URL-synchronized search and pagination with refresh and history restoration
 - Search-specific result summary, no-results, clear, loading, and retry behavior
 - Unified list/search request state with cancellation and stale-response protection
+- EF Core 10 and SQLite favorite persistence isolated in Infrastructure
+- Initial `CreateFavorites` migration and pinned local EF CLI
+- Unique Pokémon ID constraint and lightweight persisted snapshots
+- Shared Favorites API with idempotent duplicate add and delete behavior
+- Server-owned UTC creation timestamps and safe Problem Details
+- Pinia favorites state initialized from the backend
+- Conservative cross-route favorite add, remove, toggle, pending, and retry behavior
+- Accessible favorite controls on list/search cards and details
+- `/favorites` route with loading, empty, error, count, grid, and removal states
+- Runtime database, WAL, and SHM ignore rules
 
 ## Verification
 
-The Pokémon search vertical slice passed:
+The persisted favorites vertical slice passed:
 
+- `dotnet tool restore`
+- `dotnet ef --version` (`10.0.10`)
+- `dotnet ef database update`
 - `dotnet restore`
 - `dotnet build Pokedex.slnx`
 - `dotnet test Pokedex.slnx`
@@ -68,14 +81,15 @@ The Pokémon search vertical slice passed:
 - `npm run test:unit`
 - `npm run build`
 - `npm run test:e2e`
-- Live health, documentation, list, details, partial/case-insensitive/numeric search, invalid-input, empty-result, pagination, proxy, and cache-reuse checks
+- Live migration/schema, health, documentation, Favorites API, duplicate/delete behavior, frontend proxy, and backend/frontend restart persistence checks
 
-The backend suite contains 60 unit tests and 37 integration tests. The frontend contains 41 unit/component tests and 7 Playwright scenarios.
+The backend suite contains 74 unit tests and 51 integration tests. The frontend contains 57 unit/component tests and 10 Playwright scenarios.
 
 ## Remaining work
 
-- Create and review the Pokémon search pull request
-- Implement Favorites
+- Commit and push the persisted favorites branch
+- Create and review the persisted favorites pull request
+- Implement Docker support
 - Expand resilience only when a later feature requires it
 - Add CI/CD
 - Add Docker support
@@ -83,7 +97,7 @@ The backend suite contains 60 unit tests and 37 integration tests. The frontend 
 
 ## Next recommended task
 
-After this pull request is reviewed and merged, begin Phase 8: Favorites on a new dedicated branch.
+After this pull request is reviewed and merged, begin Phase 9: Docker on a new dedicated branch.
 
 ## Last updated
 
