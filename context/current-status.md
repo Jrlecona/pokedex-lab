@@ -9,7 +9,7 @@ Phase 7, Pokémon Search, is complete. Phase 8, Favorites, is next.
 - Task: Implement Pokémon search vertical slice
 - Branch: `feature/pokemon-search`
 - Status: Implemented and verified
-- Pull request: Pending commit, push, and creation
+- Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
 
 ## Completed work
 
@@ -74,7 +74,6 @@ The backend suite contains 60 unit tests and 37 integration tests. The frontend 
 
 ## Remaining work
 
-- Commit and push the search branch
 - Create and review the Pokémon search pull request
 - Implement Favorites
 - Expand resilience only when a later feature requires it
