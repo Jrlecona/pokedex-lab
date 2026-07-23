@@ -11,6 +11,10 @@ public sealed class PokeApiClient : IPokeApiClient
 {
     private static readonly TimeSpan ListCacheDuration = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan DetailsCacheDuration = TimeSpan.FromHours(24);
+    private static readonly TimeSpan SearchIndexCacheDuration = TimeSpan.FromHours(24);
+    private static readonly SemaphoreSlim SearchIndexLock = new(1, 1);
+    private const string SearchIndexCacheKey = "pokeapi:pokemon:search-index";
+    private const int SearchIndexPageSize = 200;
     private readonly HttpClient _httpClient;
     private readonly IMemoryCache _cache;
 
@@ -138,6 +142,64 @@ public sealed class PokeApiClient : IPokeApiClient
         catch (HttpRequestException exception)
         {
             throw new ExternalServiceException("The PokéAPI request failed.", exception);
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<PokemonSourceResource>> GetAllPokemonResourcesAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_cache.TryGetValue(
+            SearchIndexCacheKey,
+            out IReadOnlyList<PokemonSourceResource>? cachedIndex)
+            && cachedIndex is not null)
+        {
+            return cachedIndex;
+        }
+
+        await SearchIndexLock.WaitAsync(cancellationToken);
+        try
+        {
+            if (_cache.TryGetValue(
+                SearchIndexCacheKey,
+                out cachedIndex)
+                && cachedIndex is not null)
+            {
+                return cachedIndex;
+            }
+
+            var resources = new List<PokemonSourceResource>();
+            var offset = 0;
+            int? expectedCount = null;
+
+            do
+            {
+                var page = await GetPokemonAsync(
+                    offset,
+                    SearchIndexPageSize,
+                    cancellationToken);
+                expectedCount ??= page.TotalCount;
+
+                if (page.Items.Count == 0 && resources.Count < expectedCount)
+                {
+                    throw new InvalidExternalResponseException(
+                        "PokéAPI ended the Pokémon resource list before its reported count.");
+                }
+
+                resources.AddRange(page.Items);
+                offset += page.Items.Count;
+            }
+            while (resources.Count < expectedCount);
+
+            IReadOnlyList<PokemonSourceResource> completeIndex = resources
+                .Take(expectedCount.GetValueOrDefault())
+                .ToArray();
+            _cache.Set(SearchIndexCacheKey, completeIndex, SearchIndexCacheDuration);
+            return completeIndex;
+        }
+        finally
+        {
+            SearchIndexLock.Release();
         }
     }
 

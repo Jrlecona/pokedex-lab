@@ -95,3 +95,17 @@ Required stats are mapped by canonical name rather than source position. Success
 ### Reason
 
 Readable routes, explicit units, named stat mapping, and isolated future endpoints keep the public contract stable and avoid ambiguous or order-dependent data.
+
+---
+
+## ADR-008
+
+### Decision
+
+Partial-name search filters a 24-hour cached lightweight PokéAPI resource index in the Application layer. Text matches rank exact, prefix, then contains results with stable ID ordering; numeric searches match an exact positive Pokémon ID.
+
+Search text and pagination are encoded in Home route query parameters. A dependency-free local composable debounces typed input for 300 milliseconds, while request state remains in `usePokemonList` rather than Pinia. No fuzzy-search dependency is introduced.
+
+### Reason
+
+PokéAPI has no native partial-name search. A cached resource index avoids per-result detail calls, keeps matching deterministic, preserves shareable browser state, and adds no database or search-engine dependency.

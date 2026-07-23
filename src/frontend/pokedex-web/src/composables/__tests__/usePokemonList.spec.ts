@@ -83,6 +83,68 @@ describe('usePokemonList', () => {
     expect(loader.mock.calls[0]?.[2].aborted).toBe(true)
     scope.stop()
   })
+
+  it('uses normal-list and search modes without duplicating request state', async () => {
+    const listLoader = vi.fn().mockResolvedValue(page(1))
+    const searchLoader = vi.fn().mockResolvedValue({
+      ...page(1),
+      totalCount: 1,
+      totalPages: 1,
+      items: [pokemon],
+    })
+    const scope = effectScope()
+    const list = scope.run(() => usePokemonList(listLoader, searchLoader))!
+
+    await list.loadPage(1)
+    expect(listLoader).toHaveBeenCalledOnce()
+    expect(list.isSearchActive.value).toBe(false)
+
+    await list.loadPage(2, 'pika')
+    expect(searchLoader).toHaveBeenCalledWith('pika', 2, 20, expect.any(AbortSignal))
+    expect(list.query.value).toBe('pika')
+    expect(list.isSearchActive.value).toBe(true)
+    scope.stop()
+  })
+
+  it('retries the active search and clears back to list mode', async () => {
+    const listLoader = vi.fn().mockResolvedValue(page(1))
+    const searchLoader = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Search unavailable'))
+      .mockResolvedValueOnce(page(2))
+    const scope = effectScope()
+    const list = scope.run(() => usePokemonList(listLoader, searchLoader))!
+
+    await list.loadPage(2, 'char')
+    expect(list.error.value).toBe('Search unavailable')
+    await list.retry()
+    expect(searchLoader).toHaveBeenLastCalledWith('char', 2, 20, expect.any(AbortSignal))
+
+    await list.loadPage(1, '')
+    expect(listLoader).toHaveBeenCalledWith(1, 20, expect.any(AbortSignal))
+    expect(list.isSearchActive.value).toBe(false)
+    scope.stop()
+  })
+
+  it('ignores stale rapid-search results', async () => {
+    let finishOld!: (value: ReturnType<typeof page>) => void
+    const oldSearch = new Promise<ReturnType<typeof page>>((resolve) => {
+      finishOld = resolve
+    })
+    const searchLoader = vi.fn().mockReturnValueOnce(oldSearch).mockResolvedValueOnce(page(2))
+    const scope = effectScope()
+    const list = scope.run(() => usePokemonList(vi.fn(), searchLoader))!
+
+    const oldLoad = list.loadPage(1, 'pi')
+    await list.loadPage(1, 'pika')
+    finishOld(page(1))
+    await oldLoad
+
+    expect(list.query.value).toBe('pika')
+    expect(list.items.value[0]?.id).toBe(2)
+    expect(searchLoader.mock.calls[0]?.[3].aborted).toBe(true)
+    scope.stop()
+  })
 })
 
 function page(pageNumber: number) {

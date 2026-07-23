@@ -17,7 +17,8 @@ The repository is organized by application layer, test type, project context, an
 │   ├── roadmap.md
 │   └── pokeapi/
 │       ├── pokemon-details.md
-│       └── pokemon-list.md
+│       ├── pokemon-list.md
+│       └── pokemon-search.md
 ├── src/
 │   ├── backend/
 │   │   ├── Pokedex.Api/
@@ -103,5 +104,4 @@ The repository is organized by application layer, test type, project context, an
 - `frontend-architecture.md` records the implemented frontend foundation and its constraints.
 - `decisions.md` records accepted and rejected architectural decisions.
 
-The Pokémon list is the first feature-specific vertical slice represented in this structure.
-The details slice extends the existing feature directories with a route-level details view, details composable, and focused presentation components.
+The list, details, and search slices share the existing feature directories. Search adds a focused input component and debounce composable without introducing another architectural layer.

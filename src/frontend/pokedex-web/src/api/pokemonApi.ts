@@ -21,3 +21,21 @@ export function getPokemonDetails(
 ): Promise<PokemonDetails> {
   return getJson<PokemonDetails>(`/api/pokemon/${encodeURIComponent(nameOrId)}`, signal)
 }
+
+export function searchPokemon(
+  query: string,
+  page: number,
+  pageSize: number,
+  signal?: AbortSignal,
+): Promise<PaginatedResponse<PokemonListItem>> {
+  const parameters = new URLSearchParams({
+    query,
+    page: String(page),
+    pageSize: String(pageSize),
+  })
+
+  return getJson<PaginatedResponse<PokemonListItem>>(
+    `/api/pokemon/search?${parameters}`,
+    signal,
+  )
+}

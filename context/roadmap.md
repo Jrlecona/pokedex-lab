@@ -61,13 +61,20 @@
 
 ## Phase 7: Search
 
-**Status:** Next
+- Partial canonical-name and exact numeric-ID search
+- Stable ranking and paginated public API response
+- Cached lightweight PokéAPI search index
+- Debounced Vue search with URL and pagination synchronization
+- Loading, result, no-results, clear, and retry states
+- Unit, integration, component, and end-to-end tests
+
+**Status:** Completed
 
 ---
 
 ## Phase 8: Favorites
 
-**Status:** Pending
+**Status:** Next
 
 ---
 

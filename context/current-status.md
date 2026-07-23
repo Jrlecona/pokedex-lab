@@ -2,14 +2,14 @@
 
 ## Current phase
 
-Phase 6, Pokémon Details, is complete. Phase 7, Search, is next.
+Phase 7, Pokémon Search, is complete. Phase 8, Favorites, is next.
 
 ## Active task
 
-- Task: Apply Pokédex-inspired frontend visual design
-- Branch: `feature/pokedex-visual-design`
+- Task: Implement Pokémon search vertical slice
+- Branch: `feature/pokemon-search`
 - Status: Implemented and verified
-- Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
+- Pull request: Pending commit, push, and creation
 
 ## Completed work
 
@@ -44,10 +44,19 @@ Phase 6, Pokémon Details, is complete. Phase 7, Search, is next.
 - Responsive handheld Pokédex-inspired application shell and screen treatment
 - Original Pokémon-inspired CSS wordmark with no external font dependency
 - Restyled cards, controls, states, details panels, type badges, and mobile layout
+- Public paginated `GET /api/pokemon/search` contract
+- Partial canonical-name and exact positive numeric-ID matching
+- Exact, prefix, and contains ranking with stable ID ordering
+- Controlled lightweight PokéAPI index loading without per-result details requests
+- 24-hour complete-index caching with duplicate cold-load protection
+- Debounced, keyboard-accessible Vue search input
+- URL-synchronized search and pagination with refresh and history restoration
+- Search-specific result summary, no-results, clear, loading, and retry behavior
+- Unified list/search request state with cancellation and stale-response protection
 
 ## Verification
 
-The Pokémon details vertical slice passed:
+The Pokémon search vertical slice passed:
 
 - `dotnet restore`
 - `dotnet build Pokedex.slnx`
@@ -59,14 +68,15 @@ The Pokémon details vertical slice passed:
 - `npm run test:unit`
 - `npm run build`
 - `npm run test:e2e`
-- Live health, documentation, list, name/ID/case-insensitive details, invalid-input, not-found, and cache checks
+- Live health, documentation, list, details, partial/case-insensitive/numeric search, invalid-input, empty-result, pagination, proxy, and cache-reuse checks
 
-The backend suite contains 38 unit tests and 23 integration tests. The frontend contains 26 unit/component tests and 4 Playwright scenarios.
+The backend suite contains 60 unit tests and 37 integration tests. The frontend contains 41 unit/component tests and 7 Playwright scenarios.
 
 ## Remaining work
 
-- Create and review the frontend visual-design pull request
-- Implement search
+- Commit and push the search branch
+- Create and review the Pokémon search pull request
+- Implement Favorites
 - Expand resilience only when a later feature requires it
 - Add CI/CD
 - Add Docker support
@@ -74,7 +84,7 @@ The backend suite contains 38 unit tests and 23 integration tests. The frontend 
 
 ## Next recommended task
 
-After this pull request is reviewed and merged, begin Phase 7: Search on a new dedicated branch.
+After this pull request is reviewed and merged, begin Phase 8: Favorites on a new dedicated branch.
 
 ## Last updated
 

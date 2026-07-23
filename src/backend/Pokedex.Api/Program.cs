@@ -47,6 +47,7 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddHealthChecks();
 builder.Services.AddScoped<IPokemonListService, PokemonListService>();
 builder.Services.AddScoped<IPokemonDetailsService, PokemonDetailsService>();
+builder.Services.AddScoped<IPokemonSearchService, PokemonSearchService>();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();

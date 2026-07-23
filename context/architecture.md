@@ -47,3 +47,12 @@ Exception handling is registered before request logging and endpoint middleware 
 - PokéAPI 404 is distinct from upstream failure and becomes safe public 404 Problem Details.
 - Vue cards use `RouterLink` to canonical-name routes.
 - `/pokemon/:nameOrId` drives `usePokemon`, which owns loading, retry, not-found classification, cancellation, and stale-response protection without Pinia.
+
+## Pokémon search vertical slice
+
+- `GET /api/pokemon/search` returns the existing paginated list-item contract for partial canonical-name or exact positive-ID matches.
+- Application owns query normalization and validation, exact/prefix/contains ranking, deterministic ID ordering, and pagination after filtering.
+- Infrastructure loads controlled pages of lightweight `pokemon` resources through the existing typed client. It never calls individual details endpoints to build search results.
+- A complete search index is cached in process for 24 hours under `pokeapi:pokemon:search-index`. A shared load lock avoids duplicate cold loads; failed or partial indexes are never cached.
+- The Home route query owns both normalized search text and one-based page state. A 300 ms local debounce updates that route; new or cleared searches reset page 1 and pagination preserves the query.
+- `usePokemonList` selects list or search requests and continues to own loading, retry, cancellation, and stale-response protection. Search results remain request-scoped server state and do not use Pinia.
