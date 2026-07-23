@@ -13,12 +13,23 @@ export class ApiError extends Error {
 }
 
 export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  return requestJson<T>(url, { signal })
+}
+
+export async function requestJson<T>(
+  url: string,
+  options: RequestInit = {},
+): Promise<T> {
   let response: Response
+  const { headers, ...fetchOptions } = options
 
   try {
     response = await fetch(url, {
-      headers: { Accept: 'application/json' },
-      signal,
+      ...fetchOptions,
+      headers: {
+        Accept: 'application/json',
+        ...headers,
+      },
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
@@ -41,6 +52,33 @@ export async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> 
     return (await response.json()) as T
   } catch {
     throw new ApiError('The Pokedex API returned an invalid response.', response.status)
+  }
+}
+
+export async function requestWithoutResponse(
+  url: string,
+  options: RequestInit = {},
+): Promise<void> {
+  let response: Response
+  const { headers, ...fetchOptions } = options
+
+  try {
+    response = await fetch(url, {
+      ...fetchOptions,
+      headers: { Accept: 'application/json', ...headers },
+    })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') throw error
+    throw new ApiError('Unable to reach the Pokedex API.')
+  }
+
+  if (!response.ok) {
+    const problem = await readProblemDetails(response)
+    throw new ApiError(
+      problem?.title ?? 'The Pokedex API could not complete the request.',
+      response.status,
+      problem,
+    )
   }
 }
 
