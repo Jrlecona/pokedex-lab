@@ -1,1 +1,1 @@
-# mbs-pokedex
+# pokedex-lab
