@@ -9,7 +9,7 @@ Phase 6, Pokémon Details, is complete. Phase 7, Search, is next.
 - Task: Implement Pokémon details vertical slice
 - Branch: `feature/pokemon-details`
 - Status: Implemented and verified
-- Pull request: Pending
+- Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
 
 ## Completed work
 
