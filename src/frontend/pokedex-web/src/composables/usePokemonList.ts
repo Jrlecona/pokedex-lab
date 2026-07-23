@@ -1,5 +1,5 @@
 import { computed, onScopeDispose, ref } from 'vue'
-import { getPokemonPage } from '@/api/pokemonApi'
+import { getPokemonPage, searchPokemon } from '@/api/pokemonApi'
 import type { PaginatedResponse } from '@/models/pagination'
 import type { PokemonListItem } from '@/models/pokemon'
 
@@ -9,7 +9,17 @@ type PokemonPageLoader = (
   signal?: AbortSignal,
 ) => Promise<PaginatedResponse<PokemonListItem>>
 
-export function usePokemonList(loader: PokemonPageLoader = getPokemonPage) {
+type PokemonSearchLoader = (
+  query: string,
+  page: number,
+  pageSize: number,
+  signal?: AbortSignal,
+) => Promise<PaginatedResponse<PokemonListItem>>
+
+export function usePokemonList(
+  loader: PokemonPageLoader = getPokemonPage,
+  searchLoader: PokemonSearchLoader = searchPokemon,
+) {
   const items = ref<PokemonListItem[]>([])
   const page = ref(1)
   const pageSize = ref(20)
@@ -17,19 +27,27 @@ export function usePokemonList(loader: PokemonPageLoader = getPokemonPage) {
   const totalPages = ref(0)
   const isLoading = ref(false)
   const error = ref<string | null>(null)
+  const query = ref('')
   let currentController: AbortController | undefined
   let requestSequence = 0
 
-  async function loadPage(requestedPage: number): Promise<void> {
+  async function loadPage(requestedPage: number, requestedQuery = ''): Promise<void> {
     currentController?.abort()
     const controller = new AbortController()
     currentController = controller
     const sequence = ++requestSequence
     isLoading.value = true
     error.value = null
+    items.value = []
+    query.value = requestedQuery
+    page.value = requestedPage
+    totalCount.value = 0
+    totalPages.value = 0
 
     try {
-      const result = await loader(requestedPage, pageSize.value, controller.signal)
+      const result = requestedQuery
+        ? await searchLoader(requestedQuery, requestedPage, pageSize.value, controller.signal)
+        : await loader(requestedPage, pageSize.value, controller.signal)
       if (sequence !== requestSequence) return
 
       items.value = result.items
@@ -52,7 +70,7 @@ export function usePokemonList(loader: PokemonPageLoader = getPokemonPage) {
   }
 
   function retry(): Promise<void> {
-    return loadPage(page.value)
+    return loadPage(page.value, query.value)
   }
 
   onScopeDispose(() => currentController?.abort())
@@ -65,7 +83,9 @@ export function usePokemonList(loader: PokemonPageLoader = getPokemonPage) {
     totalPages,
     isLoading,
     error,
+    query,
     hasItems: computed(() => items.value.length > 0),
+    isSearchActive: computed(() => query.value.length > 0),
     loadPage,
     retry,
   }

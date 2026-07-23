@@ -160,6 +160,12 @@ public sealed class PokemonDetailsEndpointTests
                 [new PokemonSourceResource("pikachu", "https://example.test/pokemon/25/")]));
         }
 
+        public Task<IReadOnlyList<PokemonSourceResource>> GetAllPokemonResourcesAsync(
+            CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
+
         private static PokemonDetailsSource CreateDetails()
         {
             return new PokemonDetailsSource(

@@ -34,7 +34,7 @@ docs/             Architecture and development documentation
 context/          Project context for developers and agents
 ```
 
-The frontend and backend foundations and the first Pokémon list vertical slice are present. The `context/` directory contains the current project overview, status, roadmap, architecture, integration notes, and architectural decisions.
+The frontend and backend foundations and the Pokémon list, details, and search vertical slices are present. The `context/` directory contains the current project overview, status, roadmap, architecture, integration notes, and architectural decisions.
 
 ## Run the backend locally
 
@@ -102,6 +102,24 @@ The response contains stable Pokémon identity, official artwork, ordered types 
 
 Invalid identifiers return HTTP 400 Problem Details, missing Pokémon return HTTP 404, upstream failures return HTTP 502, and timeouts return HTTP 504. Successful details are cached in memory for 24 hours by normalized identifier; failures and not-found responses are not cached.
 
+### Pokémon search endpoint
+
+`GET /api/pokemon/search` searches canonical Pokémon names by case-insensitive partial match or finds an exact positive Pokédex number. It accepts:
+
+- `query`: required search text or positive numeric ID, trimmed and normalized to lowercase, maximum 100 characters
+- `page`: optional one-based result page; default `1`, minimum `1`
+- `pageSize`: optional page size; default `20`, minimum `1`, maximum `100`
+
+```shell
+curl --insecure "https://localhost:7191/api/pokemon/search?query=pika"
+curl --insecure "https://localhost:7191/api/pokemon/search?query=25"
+curl --insecure "https://localhost:7191/api/pokemon/search?query=char&page=2&pageSize=10"
+```
+
+Text results rank exact names first, then names beginning with the query, then other containing names; IDs provide stable ordering within each group. Numeric searches match only the exact ID. Pagination is applied after matching, and no matches return HTTP 200 with an empty paginated result. Invalid queries return HTTP 400 Problem Details.
+
+The backend builds a lightweight searchable index from controlled pages of the PokéAPI resource list and caches only a complete index for 24 hours. It does not fetch details for individual search results.
+
 ## Frontend development
 
 The frontend requires Node.js 24, as defined in `.nvmrc`.
@@ -117,7 +135,7 @@ npm run dev
 
 Vite serves the application at <http://localhost:5173>. During local development, requests to `/api` and `/health` are proxied to the ASP.NET Core API at <https://localhost:7191>. The backend must be running for the live connectivity status to report that the API is available.
 
-The home page requests `/api/pokemon` through that proxy and displays a responsive card grid. Previous and Next controls store the current page in the URL query so refresh and browser navigation preserve pagination. The Vue application never calls PokéAPI directly.
+The home page requests `/api/pokemon` through that proxy and displays a responsive card grid. Its search field waits 300 milliseconds after typing before requesting `/api/pokemon/search`. Search and pagination state use `/?query=pika&page=1`; new and cleared searches reset to page 1, while pagination preserves the query. Refresh and browser back/forward restore both values. The Vue application never calls PokéAPI directly.
 
 Each card links to `/pokemon/{name}`. The route supports direct navigation and refresh, displays explicit metric measurements, types, abilities, and base stats, and provides dedicated loading, not-found, retry, and image-fallback states.
 

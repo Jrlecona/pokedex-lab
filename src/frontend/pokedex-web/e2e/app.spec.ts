@@ -14,6 +14,13 @@ const ivysaur = {
   imageUrl: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E',
 }
 
+const pikachu = {
+  id: 25,
+  name: 'pikachu',
+  displayName: 'Pikachu',
+  imageUrl: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg"/%3E',
+}
+
 const pikachuDetails = {
   id: 25,
   name: 'pikachu',
@@ -202,4 +209,121 @@ test('supports direct details, refresh, not found, retry, and route changes', as
   await page.goto('/pokemon/pikachu')
   await page.goto('/pokemon/bulbasaur')
   await expect(page.getByRole('heading', { name: 'Bulbasaur', level: 1 })).toBeVisible()
+})
+
+test('searches after a debounce and preserves search pagination and history', async ({ page }) => {
+  const requestedQueries: string[] = []
+  await mockList(page)
+  await page.route('**/api/pokemon/search?**', async (route) => {
+    const searchParams = new URL(route.request().url()).searchParams
+    requestedQueries.push(searchParams.get('query') ?? '')
+    const requestedPage = Number(searchParams.get('page'))
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        page: requestedPage,
+        pageSize: 20,
+        totalCount: 21,
+        totalPages: 2,
+        items: [requestedPage === 2 ? ivysaur : pikachu],
+      }),
+    })
+  })
+
+  await page.goto('/')
+  const search = page.getByRole('searchbox', { name: 'Search by name or Pokédex number' })
+  await search.fill('pi')
+  await search.fill('  PIKA  ')
+
+  await expect(page).toHaveURL(/page=1&query=pika/)
+  await expect(page.getByRole('heading', { name: 'Pikachu' })).toBeVisible()
+  expect(requestedQueries).toEqual(['pika'])
+  await expect(page.getByRole('status')).toContainText('21 results for “pika”')
+
+  await page.getByRole('button', { name: 'Next page' }).click()
+  await expect(page).toHaveURL(/page=2&query=pika/)
+  await expect(page.getByRole('heading', { name: 'Ivysaur' })).toBeVisible()
+
+  await page.goBack()
+  await expect(page).toHaveURL(/page=1&query=pika/)
+  await expect(page.getByRole('heading', { name: 'Pikachu' })).toBeVisible()
+  await page.reload()
+  await expect(search).toHaveValue('pika')
+  await expect(page.getByRole('heading', { name: 'Pikachu' })).toBeVisible()
+})
+
+test('supports numeric search, no results, and clearing back to the list', async ({ page }) => {
+  await mockList(page)
+  await page.route('**/api/pokemon/search?**', async (route) => {
+    const query = new URL(route.request().url()).searchParams.get('query')
+    const hasResult = query === '25'
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        page: 1,
+        pageSize: 20,
+        totalCount: hasResult ? 1 : 0,
+        totalPages: hasResult ? 1 : 0,
+        items: hasResult ? [pikachu] : [],
+      }),
+    })
+  })
+
+  await page.goto('/')
+  const search = page.getByRole('searchbox', { name: 'Search by name or Pokédex number' })
+  await search.fill('25')
+  await search.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Pikachu' })).toBeVisible()
+
+  await search.fill('missing')
+  await search.press('Enter')
+  await expect(page.getByText('No Pokémon found for “missing”.')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await expect(page).toHaveURL('/?page=1')
+  await expect(page.getByRole('heading', { name: 'Bulbasaur' })).toBeVisible()
+})
+
+test('retries failed searches and opens details from search results', async ({ page }) => {
+  let searchRequests = 0
+  await page.route('**/api/pokemon/search?**', async (route) => {
+    searchRequests++
+    if (searchRequests === 1) {
+      await route.fulfill({
+        status: 502,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ title: 'The Pokémon service is unavailable.', status: 502 }),
+      })
+      return
+    }
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        page: 1,
+        pageSize: 20,
+        totalCount: 1,
+        totalPages: 1,
+        items: [pikachu],
+      }),
+    })
+  })
+  await page.route('**/api/pokemon/pikachu', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(pikachuDetails),
+    })
+  })
+
+  await page.goto('/?page=1&query=pika')
+  await expect(page.getByRole('alert')).toContainText('The Pokémon service is unavailable.')
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('heading', { name: 'Pikachu' })).toBeVisible()
+
+  await page.getByRole('link', { name: /Pikachu/ }).click()
+  await expect(page).toHaveURL('/pokemon/pikachu')
+  await expect(page.getByRole('heading', { name: 'Pikachu', level: 1 })).toBeVisible()
 })

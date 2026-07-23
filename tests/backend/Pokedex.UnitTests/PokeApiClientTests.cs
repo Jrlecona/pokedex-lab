@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Caching.Memory;
 using Pokedex.Application.Pokemon;
 using Pokedex.Infrastructure.PokeApi;
@@ -204,6 +205,76 @@ public sealed class PokeApiClientTests
             () => client.GetPokemonDetailsAsync("pikachu", cancellation.Token));
     }
 
+    /// <summary>Verifies the complete resource index uses controlled pagination and is cached.</summary>
+    [Fact]
+    public async Task GetAllPokemonResourcesAsync_WithMultiplePages_LoadsAndCachesCompleteIndex()
+    {
+        var handler = new RecordingHandler(request =>
+        {
+            var uri = request.RequestUri?.ToString() ?? string.Empty;
+            return uri.Contains("offset=0", StringComparison.Ordinal)
+                ? JsonResponse(HttpStatusCode.OK, ResourceListJson(201, 1, 200))
+                : JsonResponse(HttpStatusCode.OK, ResourceListJson(201, 201, 1));
+        });
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var client = CreateClient(handler, cache);
+
+        var first = await client.GetAllPokemonResourcesAsync(CancellationToken.None);
+        var cached = await client.GetAllPokemonResourcesAsync(CancellationToken.None);
+
+        Assert.Equal(201, first.Count);
+        Assert.Equal("pokemon-201", first[^1].Name);
+        Assert.Same(first, cached);
+        Assert.Equal(2, handler.CallCount);
+    }
+
+    /// <summary>Verifies failed index loads are never cached.</summary>
+    [Fact]
+    public async Task GetAllPokemonResourcesAsync_WithFailure_DoesNotCacheIndex()
+    {
+        var handler = new RecordingHandler(_ => JsonResponse(HttpStatusCode.BadGateway, "{}"));
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var client = CreateClient(handler, cache);
+
+        await Assert.ThrowsAsync<ExternalServiceException>(
+            () => client.GetAllPokemonResourcesAsync(CancellationToken.None));
+        await Assert.ThrowsAsync<ExternalServiceException>(
+            () => client.GetAllPokemonResourcesAsync(CancellationToken.None));
+
+        Assert.Equal(2, handler.CallCount);
+    }
+
+    /// <summary>Verifies invalid index JSON is controlled and not cached.</summary>
+    [Fact]
+    public async Task GetAllPokemonResourcesAsync_WithInvalidJson_ThrowsControlledFailure()
+    {
+        var handler = new RecordingHandler(_ => JsonResponse(HttpStatusCode.OK, "{ invalid"));
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var client = CreateClient(handler, cache);
+
+        await Assert.ThrowsAsync<InvalidExternalResponseException>(
+            () => client.GetAllPokemonResourcesAsync(CancellationToken.None));
+    }
+
+    /// <summary>Verifies cancellation propagates while the index is loading.</summary>
+    [Fact]
+    public async Task GetAllPokemonResourcesAsync_WhenCancelled_PropagatesCancellation()
+    {
+        var handler = new RecordingHandler(
+            async (_, cancellationToken) =>
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                return JsonResponse(HttpStatusCode.OK, ResourceListJson(1, 1, 1));
+            });
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var client = CreateClient(handler, cache);
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => client.GetAllPokemonResourcesAsync(cancellation.Token));
+    }
+
     private static PokeApiClient CreateClient(RecordingHandler handler, IMemoryCache cache)
     {
         return new PokeApiClient(
@@ -220,6 +291,19 @@ public sealed class PokeApiClientTests
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json"),
         };
+    }
+
+    private static string ResourceListJson(int count, int firstId, int itemCount)
+    {
+        return JsonSerializer.Serialize(new
+        {
+            count,
+            results = Enumerable.Range(firstId, itemCount).Select(id => new
+            {
+                name = $"pokemon-{id}",
+                url = $"https://pokeapi.test/api/v2/pokemon/{id}/",
+            }),
+        });
     }
 
     private sealed class RecordingHandler : HttpMessageHandler

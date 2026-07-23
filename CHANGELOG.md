@@ -28,6 +28,10 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Pokémon details API with name or ID lookup, explicit measurements, and stable type, ability, and stat contracts.
 - Responsive Pokémon details page linked from list cards.
 - Deterministic backend, component, composable, and browser coverage for the details vertical slice.
+- Paginated Pokémon search API supporting partial canonical names and exact numeric IDs.
+- Cached lightweight PokéAPI resource index for local search without detail-request fan-out.
+- Debounced Vue search with URL-synchronized query and pagination state.
+- Deterministic backend, component, composable, and browser coverage for the search vertical slice.
 
 ### Changed
 

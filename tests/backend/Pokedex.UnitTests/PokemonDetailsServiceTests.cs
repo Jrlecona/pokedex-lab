@@ -53,5 +53,11 @@ public sealed class PokemonDetailsServiceTests
         {
             throw new NotSupportedException();
         }
+
+        public Task<IReadOnlyList<PokemonSourceResource>> GetAllPokemonResourcesAsync(
+            CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

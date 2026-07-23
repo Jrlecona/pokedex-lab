@@ -5,6 +5,7 @@ import AppErrorState from '@/components/common/AppErrorState.vue'
 import AppLoadingSkeleton from '@/components/common/AppLoadingSkeleton.vue'
 import AppPagination from '@/components/common/AppPagination.vue'
 import PokemonGrid from '@/components/pokemon/PokemonGrid.vue'
+import PokemonSearch from '@/components/pokemon/PokemonSearch.vue'
 import { usePokemonList } from '@/composables/usePokemonList'
 
 const route = useRoute()
@@ -19,24 +20,52 @@ function parsePage(value: unknown): number {
   return Number.isSafeInteger(parsed) ? parsed : 1
 }
 
-watch(
-  () => route.query.page,
-  async (queryPage) => {
-    const normalizedPage = parsePage(queryPage)
-    const canonicalQuery = String(normalizedPage)
+function parseQuery(value: unknown): string {
+  const raw = Array.isArray(value) ? value[0] : value
+  return typeof raw === 'string' ? raw.trim().toLowerCase() : ''
+}
 
-    if (queryPage !== canonicalQuery) {
-      await router.replace({ query: { ...route.query, page: canonicalQuery } })
+watch(
+  () => [route.query.page, route.query.query] as const,
+  async ([queryPage, queryValue]) => {
+    const normalizedPage = parsePage(queryPage)
+    const normalizedQuery = parseQuery(queryValue)
+    const canonicalQuery = String(normalizedPage)
+    const rawQuery = Array.isArray(queryValue) ? queryValue[0] : queryValue
+
+    if (
+      queryPage !== canonicalQuery ||
+      (typeof rawQuery === 'string' && rawQuery !== normalizedQuery) ||
+      (normalizedQuery === '' && route.query.query !== undefined)
+    ) {
+      await router.replace({
+        query: {
+          page: canonicalQuery,
+          ...(normalizedQuery ? { query: normalizedQuery } : {}),
+        },
+      })
       return
     }
 
-    await pokemonList.loadPage(normalizedPage)
+    await pokemonList.loadPage(normalizedPage, normalizedQuery)
   },
   { immediate: true },
 )
 
 function changePage(page: number): void {
   void router.push({ query: { ...route.query, page: String(page) } })
+}
+
+function changeSearch(query: string): void {
+  const normalized = query.trim().toLowerCase()
+  if (normalized === parseQuery(route.query.query) && parsePage(route.query.page) === 1) return
+
+  void router.push({
+    query: {
+      page: '1',
+      ...(normalized ? { query: normalized } : {}),
+    },
+  })
 }
 </script>
 
@@ -51,6 +80,21 @@ function changePage(page: number): void {
       <span class="screen-heading__speaker" aria-hidden="true"></span>
     </div>
     <p class="intro">Select a Pokémon record to inspect its field data.</p>
+    <PokemonSearch :model-value="pokemonList.query.value" @search="changeSearch" />
+
+    <p
+      v-if="
+        pokemonList.isSearchActive.value &&
+        !pokemonList.isLoading.value &&
+        !pokemonList.error.value
+      "
+      class="results-summary"
+      role="status"
+    >
+      {{ pokemonList.totalCount.value }}
+      {{ pokemonList.totalCount.value === 1 ? 'result' : 'results' }} for
+      “{{ pokemonList.query.value }}”
+    </p>
 
     <AppLoadingSkeleton v-if="pokemonList.isLoading.value" />
     <AppErrorState
@@ -58,9 +102,13 @@ function changePage(page: number): void {
       :message="pokemonList.error.value"
       @retry="pokemonList.retry"
     />
-    <p v-else-if="!pokemonList.hasItems.value" class="empty-state" role="status">
-      No Pokémon were found.
-    </p>
+    <div v-else-if="!pokemonList.hasItems.value" class="empty-state" role="status">
+      <template v-if="pokemonList.isSearchActive.value">
+        <p>No Pokémon found for “{{ pokemonList.query.value }}”.</p>
+        <button type="button" @click="changeSearch('')">Clear search</button>
+      </template>
+      <p v-else>No Pokémon were found.</p>
+    </div>
     <template v-else>
       <PokemonGrid :pokemon="pokemonList.items.value" />
       <AppPagination
@@ -124,6 +172,12 @@ function changePage(page: number): void {
   font-weight: 600;
 }
 
+.results-summary {
+  margin-bottom: var(--space-4);
+  color: var(--color-muted);
+  font-weight: 800;
+}
+
 .empty-state {
   padding: var(--space-8);
   border: 0.16rem solid var(--color-border);
@@ -131,5 +185,20 @@ function changePage(page: number): void {
   background: var(--color-surface);
   text-align: center;
   box-shadow: inset 0 0 1rem rgb(23 37 30 / 10%);
+}
+
+.empty-state p {
+  margin-inline: auto;
+}
+
+.empty-state button {
+  padding: var(--space-2) var(--space-4);
+  border: 0.14rem solid #7d1024;
+  border-radius: 999px;
+  background: linear-gradient(#dc3150, #9d1630);
+  box-shadow: 0 0.2rem 0 #650b1b;
+  color: white;
+  cursor: pointer;
+  font-weight: 800;
 }
 </style>

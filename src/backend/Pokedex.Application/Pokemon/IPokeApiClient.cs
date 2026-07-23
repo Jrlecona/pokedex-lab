@@ -10,4 +10,8 @@ public interface IPokeApiClient
     Task<PokemonDetailsSource?> GetPokemonDetailsAsync(
         string normalizedNameOrId,
         CancellationToken cancellationToken);
+
+    /// <summary>Retrieves the complete lightweight Pokémon resource index.</summary>
+    Task<IReadOnlyList<PokemonSourceResource>> GetAllPokemonResourcesAsync(
+        CancellationToken cancellationToken);
 }

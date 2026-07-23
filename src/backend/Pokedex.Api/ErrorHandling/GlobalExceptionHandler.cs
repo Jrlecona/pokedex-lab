@@ -36,6 +36,11 @@ internal sealed class GlobalExceptionHandler : IExceptionHandler
 
         var (status, type, title, detail) = exception switch
         {
+            InvalidPokemonSearchQueryException => (
+                StatusCodes.Status400BadRequest,
+                "https://pokedex-lab.example/problems/invalid-pokemon-search-query",
+                "Invalid Pokémon search query.",
+                "Use a canonical-name fragment or positive numeric identifier of at most 100 characters."),
             InvalidPokemonIdentifierException => (
                 StatusCodes.Status400BadRequest,
                 "https://pokedex-lab.example/problems/invalid-pokemon-identifier",

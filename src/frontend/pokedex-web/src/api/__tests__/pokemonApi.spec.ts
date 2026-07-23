@@ -1,7 +1,7 @@
 // oxlint-disable vitest/require-mock-type-parameters
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/httpClient'
-import { getPokemonDetails, getPokemonPage } from '@/api/pokemonApi'
+import { getPokemonDetails, getPokemonPage, searchPokemon } from '@/api/pokemonApi'
 
 const pageResponse = {
   page: 2,
@@ -97,5 +97,37 @@ describe('pokemonApi', () => {
       message: 'Upstream failed.',
       status: 502,
     })
+  })
+
+  it('requests encoded paginated search and parses success', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(pageResponse), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(searchPokemon('mr mime', 2, 10)).resolves.toEqual(pageResponse)
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/pokemon/search?query=mr+mime&page=2&pageSize=10',
+      expect.objectContaining({ headers: { Accept: 'application/json' } }),
+    )
+  })
+
+  it('preserves search Problem Details and abort behavior', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ title: 'Invalid search.', status: 400 }), {
+          status: 400,
+        }),
+      ),
+    )
+    await expect(searchPokemon('bad', 1, 20)).rejects.toMatchObject({
+      message: 'Invalid search.',
+      status: 400,
+    })
+
+    const aborted = new DOMException('aborted', 'AbortError')
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(aborted))
+    await expect(searchPokemon('pika', 1, 20)).rejects.toBe(aborted)
   })
 })

@@ -47,8 +47,17 @@ The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 - Pinia is intentionally not used for Pokémon details data.
 - Focused type, ability, and stat components keep details text-readable and accessible.
 
+## Pokémon search
+
+- The Home route query stores normalized `query` and one-based `page`, making search URLs refreshable and compatible with browser history.
+- `PokemonSearch` maintains only local input text and emits normalized changes after a 300 ms debounce or immediate Enter submission.
+- New and cleared searches reset pagination to page 1; search pagination preserves the active query.
+- `usePokemonList` owns the unified normal-list/search request state, retry, cancellation, and stale-response protection.
+- Search results are server state in the composable. Pinia is not used for them.
+- Search loading, result-count, no-results, error/retry, and clear states reuse the established accessible UI patterns.
+
 ## Testing
 
 - Vitest and Vue Test Utils cover components and route views without live services.
-- Playwright runs a Chromium application smoke test.
+- Playwright covers list, details, search, route restoration, failure recovery, and not-found flows in Chromium.
 - Browser-level `/api/pokemon` requests are intercepted so end-to-end tests require neither the backend nor PokéAPI.
