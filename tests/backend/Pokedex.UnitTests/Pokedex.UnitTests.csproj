@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="../../../src/backend/Pokedex.Application/Pokedex.Application.csproj" />
     <ProjectReference Include="../../../src/backend/Pokedex.Domain/Pokedex.Domain.csproj" />
+    <ProjectReference Include="../../../src/backend/Pokedex.Infrastructure/Pokedex.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

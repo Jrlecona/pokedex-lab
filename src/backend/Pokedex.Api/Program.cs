@@ -2,7 +2,8 @@ using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.HttpLogging;
 using Pokedex.Api.ErrorHandling;
-using Pokedex.Infrastructure.Configuration;
+using Pokedex.Application.Pokemon;
+using Pokedex.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,18 +45,8 @@ builder.Services.AddOpenApi(options =>
 });
 
 builder.Services.AddHealthChecks();
-
-builder.Services
-    .AddOptions<PokeApiOptions>()
-    .Bind(builder.Configuration.GetSection(PokeApiOptions.SectionName))
-    .Validate(
-        options => PokeApiOptions.IsValidBaseUrl(options.BaseUrl),
-        $"{PokeApiOptions.SectionName}:BaseUrl must be an absolute HTTP or HTTPS URI.")
-    .Validate(
-        options => PokeApiOptions.IsValidTimeout(options.TimeoutSeconds),
-        $"{PokeApiOptions.SectionName}:TimeoutSeconds must be between "
-            + $"{PokeApiOptions.MinimumTimeoutSeconds} and {PokeApiOptions.MaximumTimeoutSeconds}.")
-    .ValidateOnStart();
+builder.Services.AddScoped<IPokemonListService, PokemonListService>();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 

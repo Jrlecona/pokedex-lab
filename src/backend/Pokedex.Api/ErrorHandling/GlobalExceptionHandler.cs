@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Pokedex.Application.Pokemon;
 
 namespace Pokedex.Api.ErrorHandling;
 
@@ -33,23 +34,42 @@ internal sealed class GlobalExceptionHandler : IExceptionHandler
 
         var traceId = Activity.Current?.Id ?? httpContext.TraceIdentifier;
 
+        var (status, type, title, detail) = exception switch
+        {
+            ExternalServiceTimeoutException => (
+                StatusCodes.Status504GatewayTimeout,
+                "https://pokedex-lab.example/problems/external-service-timeout",
+                "The Pokémon service timed out.",
+                "The request could not be completed because an upstream service timed out."),
+            ExternalServiceException => (
+                StatusCodes.Status502BadGateway,
+                "https://pokedex-lab.example/problems/external-service-failure",
+                "The Pokémon service is unavailable.",
+                "The request could not be completed because an upstream service failed."),
+            _ => (
+                StatusCodes.Status500InternalServerError,
+                ProblemType,
+                ProblemTitle,
+                ProblemDetail),
+        };
+
         _logger.LogError(
             exception,
             "Unhandled exception for {RequestPath}. Trace identifier: {TraceId}",
             httpContext.Request.Path,
             traceId);
 
-        httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        httpContext.Response.StatusCode = status;
 
         return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             ProblemDetails = new ProblemDetails
             {
-                Type = ProblemType,
-                Title = ProblemTitle,
-                Status = StatusCodes.Status500InternalServerError,
-                Detail = ProblemDetail,
+                Type = type,
+                Title = title,
+                Status = status,
+                Detail = detail,
                 Instance = httpContext.Request.Path,
             },
         });
