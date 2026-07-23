@@ -9,7 +9,7 @@ Phase 8, Persisted Pokémon Favorites, is complete. Phase 9, Docker, is next.
 - Task: Implement persisted Pokémon favorites
 - Branch: `feature/persisted-favorites`
 - Status: Implemented and verified
-- Pull request: Pending commit, push, and creation
+- Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
 
 ## Completed work
 
@@ -87,7 +87,6 @@ The backend suite contains 74 unit tests and 51 integration tests. The frontend 
 
 ## Remaining work
 
-- Commit and push the persisted favorites branch
 - Create and review the persisted favorites pull request
 - Implement Docker support
 - Expand resilience only when a later feature requires it
