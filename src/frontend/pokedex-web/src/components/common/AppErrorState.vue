@@ -19,9 +19,16 @@ defineEmits<{
 <style scoped>
 .error-state {
   padding: var(--space-6);
-  border: 1px solid var(--color-danger);
+  border: 0.18rem solid var(--color-danger);
   border-radius: var(--radius-medium);
-  background: var(--color-surface);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgb(163 19 42 / 5%) 0 0.7rem,
+      transparent 0.7rem 1.4rem
+    ),
+    var(--color-surface);
+  box-shadow: 0 0.35rem 0 #7b1023;
 }
 
 h2 {
@@ -33,6 +40,7 @@ button {
   border: 0;
   border-radius: var(--radius-small);
   background: var(--color-danger);
+  box-shadow: 0 0.22rem 0 #650b1b;
   color: white;
   cursor: pointer;
   font-weight: 700;

@@ -14,9 +14,10 @@
 
 .loading__card {
   min-height: 18rem;
-  border: 1px solid var(--color-border);
+  border: 0.16rem solid var(--color-border);
   border-radius: var(--radius-medium);
-  background: linear-gradient(90deg, #eef1f5 25%, #f8f9fb 50%, #eef1f5 75%);
+  background: linear-gradient(90deg, #b7ccba 25%, #e8f1e4 50%, #b7ccba 75%);
+  box-shadow: 0 0.3rem 0 #78917e;
   background-size: 200% 100%;
   animation: pulse 1.5s infinite;
 }

@@ -17,6 +17,6 @@ defineProps<{
 .pokemon-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-6);
 }
 </style>

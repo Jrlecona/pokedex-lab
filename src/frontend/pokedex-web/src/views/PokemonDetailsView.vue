@@ -101,6 +101,8 @@ watch(
   display: inline-block;
   margin-bottom: var(--space-6);
   font-weight: 700;
+  text-decoration-thickness: 0.14em;
+  text-underline-offset: 0.2em;
 }
 
 .details,
@@ -108,13 +110,22 @@ watch(
 .details-loading,
 .error-layout {
   padding: var(--space-6);
-  border: 1px solid var(--color-border);
+  border: 0.18rem solid var(--color-border);
   border-radius: var(--radius-medium);
-  background: var(--color-surface);
+  background:
+    linear-gradient(145deg, rgb(255 255 255 / 65%), transparent 40%),
+    var(--color-surface);
+  box-shadow:
+    0 0.38rem 0 #78917e,
+    inset 0 0 1.4rem rgb(23 37 30 / 10%);
 }
 
 .details-loading {
   min-height: 20rem;
+  background:
+    linear-gradient(90deg, #b7ccba 25%, #edf4e9 50%, #b7ccba 75%);
+  background-size: 200% 100%;
+  animation: details-pulse 1.5s infinite;
 }
 
 .details__summary {
@@ -131,13 +142,25 @@ watch(
   aspect-ratio: 1;
   margin-inline: auto;
   object-fit: contain;
+  filter: drop-shadow(0 0.8rem 0.7rem rgb(33 61 44 / 28%));
 }
 
 .details__number {
-  margin: 0;
-  color: var(--color-muted);
+  display: inline-block;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: #263c32;
+  color: white;
   font-size: 1.1rem;
   font-weight: 700;
+}
+
+.details h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  letter-spacing: -0.05em;
+  text-transform: capitalize;
 }
 
 .types {
@@ -155,6 +178,11 @@ watch(
 .measurements div {
   display: grid;
   gap: var(--space-1);
+  min-width: 7rem;
+  padding: var(--space-3);
+  border: 0.12rem solid #879d8b;
+  border-radius: var(--radius-small);
+  background: #edf3e8;
 }
 
 .measurements dt {
@@ -174,7 +202,7 @@ watch(
   gap: var(--space-8);
   margin-top: var(--space-8);
   padding-top: var(--space-6);
-  border-top: 1px solid var(--color-border);
+  border-top: 0.14rem solid var(--color-border);
 }
 
 .error-layout > a {
@@ -182,10 +210,22 @@ watch(
   margin-top: var(--space-4);
 }
 
+@keyframes details-pulse {
+  to {
+    background-position-x: -200%;
+  }
+}
+
 @media (max-width: 42rem) {
   .details__summary,
   .details__sections {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .details-loading {
+    animation: none;
   }
 }
 </style>
