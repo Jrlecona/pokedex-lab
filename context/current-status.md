@@ -9,7 +9,7 @@ Phase 6, Pokémon Details, is complete. Phase 7, Search, is next.
 - Task: Apply Pokédex-inspired frontend visual design
 - Branch: `feature/pokedex-visual-design`
 - Status: Implemented and verified
-- Pull request: Pending
+- Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
 
 ## Completed work
 
