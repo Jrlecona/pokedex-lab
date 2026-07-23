@@ -23,7 +23,7 @@ The project is intended to practice:
 - Git-based development workflows
 - Responsible use of coding agents
 
-## Planned repository structure
+## Repository structure
 
 ```text
 src/backend/      .NET backend projects
@@ -34,7 +34,7 @@ docs/             Architecture and development documentation
 context/          Project context for developers and agents
 ```
 
-The source, test, and documentation directories will be added as their roadmap phases begin. The `context/` directory contains the current project overview, status, roadmap, architecture, and architectural decisions.
+The frontend and backend foundations are present. Additional feature and documentation directories will be added as their roadmap phases begin. The `context/` directory contains the current project overview, status, roadmap, architecture, and architectural decisions.
 
 ## Run the backend locally
 
@@ -51,3 +51,28 @@ In the Development environment:
 - The health check is available at <https://localhost:7191/health>.
 
 Swagger UI and the OpenAPI document are not exposed in Production.
+
+## Frontend development
+
+The frontend requires Node.js 24, as defined in `.nvmrc`.
+
+From the repository root:
+
+```shell
+nvm use
+cd src/frontend/pokedex-web
+npm install
+npm run dev
+```
+
+Vite serves the application at <http://localhost:5173>. During local development, requests to `/api` and `/health` are proxied to the ASP.NET Core API at <https://localhost:7191>. The backend must be running for the live connectivity status to report that the API is available.
+
+Frontend verification commands:
+
+```shell
+npm run lint
+npm run type-check
+npm run test:unit
+npm run test:e2e
+npm run build
+```

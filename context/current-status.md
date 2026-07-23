@@ -2,14 +2,14 @@
 
 ## Current phase
 
-Phase 2, Backend Foundation, is complete. Phase 3, Vue Application, is next.
+Phase 3, Vue Application, is complete. Phase 4, Pokémon List, is next.
 
 ## Active task
 
-- Task: Add Development-only Swagger UI
-- Branch: `feature/add-swagger-ui`
-- Status: Verified; branch pushed
-- Pull request: Not created because GitHub CLI is unavailable
+- Task: Establish Vue frontend foundation
+- Branch: `feature/vue-frontend-foundation`
+- Status: Verified; awaiting commit and pull request
+- Pull request: Not created yet
 
 ## Completed work
 
@@ -26,28 +26,36 @@ Phase 2, Backend Foundation, is complete. Phase 3, Vue Application, is next.
 - Health-check integration test
 - Development-only Swagger UI backed by the built-in OpenAPI document
 - Integration coverage for Development and Production API documentation behavior
+- Vue 3 and TypeScript application foundation
+- Vue Router with Home and Not Found routes
+- Pinia registration without placeholder stores
+- Vite HTTPS proxy for backend API and health requests
+- Accessible application shell and backend connectivity status
+- Vitest component coverage and Chromium Playwright smoke coverage
 
 ## Verification
 
-The backend solution has successfully passed:
+The backend foundation and Swagger UI passed:
 
 - `dotnet restore`
 - `dotnet build Pokedex.slnx`
 - `dotnet test Pokedex.slnx`
 - `dotnet format Pokedex.slnx --verify-no-changes`
 
-The Swagger UI task passed:
+The Vue frontend foundation passed:
 
-- `dotnet restore`
-- `dotnet build Pokedex.slnx`
-- `dotnet test Pokedex.slnx`
-- `dotnet format Pokedex.slnx --verify-no-changes`
-- `git diff --check`
+- `nvm use`
+- `npm ci`
+- `npm run lint`
+- `npm run type-check`
+- `npm run test:unit`
+- `npm run build`
+- `npm run test:e2e`
+- Live Vite-to-ASP.NET Core `/health` proxy check
 
 ## Remaining work
 
-- Create and review the Swagger UI pull request
-- Create the Vue application
+- Create and review the Vue frontend foundation pull request
 - Implement Pokémon features
 - Integrate PokéAPI through the backend
 - Add CI/CD
@@ -56,7 +64,7 @@ The Swagger UI task passed:
 
 ## Next recommended task
 
-After the workflow pull request is reviewed and merged, begin Phase 3 by creating the Vue application on a new dedicated branch.
+After this pull request is reviewed and merged, begin Phase 4 by implementing the Pokémon List vertical slice on a new dedicated branch.
 
 ## Last updated
 

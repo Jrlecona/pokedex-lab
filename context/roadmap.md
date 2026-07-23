@@ -19,13 +19,13 @@
 
 ## Phase 3: Vue Application
 
-**Status:** Next
+**Status:** Completed
 
 ---
 
 ## Phase 4: Pokémon List
 
-**Status:** Pending
+**Status:** Next
 
 ---
 

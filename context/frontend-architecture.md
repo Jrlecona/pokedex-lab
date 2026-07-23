@@ -2,7 +2,7 @@
 
 ## Status
 
-The Vue application has not been created. Frontend implementation begins in Phase 3.
+The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 
 ## Established constraints
 
@@ -14,4 +14,17 @@ The Vue application has not been created. Frontend implementation begins in Phas
 - Communicate only with the Pokedex ASP.NET Core API.
 - Do not call PokéAPI directly from the frontend.
 
-Detailed frontend structure and testing conventions will be documented during Phase 3 when the Vue application is created.
+## Foundation structure
+
+- Vue Router provides the Home and Not Found routes.
+- Pinia is registered for future cross-route state, with no placeholder stores.
+- Global styling uses a small token file and base stylesheet.
+- Component-specific styles remain scoped.
+- Native `fetch` is used locally by `AppStatus` for the backend health check.
+- Vite proxies relative `/api` and `/health` requests to the ASP.NET Core HTTPS development endpoint.
+
+## Testing
+
+- Vitest and Vue Test Utils cover components and route views without live services.
+- Playwright runs a Chromium application smoke test.
+- Browser-level health requests are intercepted in the basic end-to-end suite so it does not require the backend or PokéAPI.
