@@ -8,8 +8,8 @@ Phase 2, Backend Foundation, is complete. Phase 3, Vue Application, is next.
 
 - Task: Add Development-only Swagger UI
 - Branch: `feature/add-swagger-ui`
-- Status: Verified; awaiting commit and pull request
-- Pull request: Not created yet
+- Status: Verified; branch pushed
+- Pull request: Not created because GitHub CLI is unavailable
 
 ## Completed work
 
