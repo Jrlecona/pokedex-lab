@@ -1,8 +1,11 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Pokedex.Application.Favorites;
 using Pokedex.Application.Pokemon;
 using Pokedex.Infrastructure.Configuration;
+using Pokedex.Infrastructure.Persistence;
 using Pokedex.Infrastructure.PokeApi;
 
 namespace Pokedex.Infrastructure;
@@ -15,6 +18,17 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        var connectionString = configuration.GetConnectionString("PokedexDatabase");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "ConnectionStrings:PokedexDatabase must be configured.");
+        }
+
+        services.AddDbContext<PokedexDbContext>(
+            options => options.UseSqlite(connectionString));
+        services.AddScoped<IFavoritePokemonStore, FavoritePokemonStore>();
+
         services
             .AddOptions<PokeApiOptions>()
             .Bind(configuration.GetSection(PokeApiOptions.SectionName))

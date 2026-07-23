@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.HttpLogging;
 using Pokedex.Api.ErrorHandling;
+using Pokedex.Application.Favorites;
 using Pokedex.Application.Pokemon;
 using Pokedex.Infrastructure;
 
@@ -48,6 +49,8 @@ builder.Services.AddHealthChecks();
 builder.Services.AddScoped<IPokemonListService, PokemonListService>();
 builder.Services.AddScoped<IPokemonDetailsService, PokemonDetailsService>();
 builder.Services.AddScoped<IPokemonSearchService, PokemonSearchService>();
+builder.Services.AddScoped<IFavoritePokemonService, FavoritePokemonService>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
