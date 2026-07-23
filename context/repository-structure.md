@@ -18,9 +18,11 @@ The repository is organized by application layer, test type, project context, an
 ├── src/
 │   ├── backend/
 │   │   ├── Pokedex.Api/
+│   │   │   └── ErrorHandling/
 │   │   ├── Pokedex.Application/
 │   │   ├── Pokedex.Domain/
 │   │   └── Pokedex.Infrastructure/
+│   │       └── Configuration/
 │   └── frontend/
 │       └── pokedex-web/
 │           ├── e2e/
@@ -57,6 +59,8 @@ The repository is organized by application layer, test type, project context, an
 - `Pokedex.Application` contains application behavior and depends on Domain.
 - `Pokedex.Domain` contains core domain concepts and has no project dependencies.
 - `Pokedex.Infrastructure` contains external integration implementations and depends on Application.
+- `Pokedex.Api/ErrorHandling` contains centralized API exception handling.
+- `Pokedex.Infrastructure/Configuration` contains typed external-service configuration without client implementations.
 
 ## Tests
 

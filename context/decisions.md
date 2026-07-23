@@ -40,3 +40,20 @@ Maintain separation of concerns without introducing unnecessary complexity.
 - Event sourcing
 - Microservices
 - Kafka
+
+---
+
+## ADR-004
+
+### Decision
+
+Use built-in ASP.NET Core platform services for the backend baseline:
+
+- Problem Details with `IExceptionHandler`
+- Microsoft.Extensions.Logging and limited HTTP logging
+- Startup validation for strongly typed `PokeApi` options
+- Process-only health checks with no external dependencies
+
+### Reason
+
+These services provide consistent errors, diagnostics, and configuration safety without adding third-party infrastructure or coupling health checks to services that are not implemented yet.

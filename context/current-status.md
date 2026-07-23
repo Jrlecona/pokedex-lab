@@ -2,69 +2,55 @@
 
 ## Current phase
 
-Phase 3, Vue Application, is complete. Phase 4, Pokémon List, is next.
+Phase 4, Backend Platform Baseline, is complete. Phase 5, Pokémon List, is next.
 
 ## Active task
 
-- Task: Establish Vue frontend foundation
-- Branch: `feature/vue-frontend-foundation`
-- Status: Verified; branch pushed
-- Pull request: Not created because GitHub CLI is unavailable
+- Task: Establish backend platform baseline
+- Branch: `feature/backend-platform-baseline`
+- Status: Verified; awaiting commit and pull request
+- Pull request: Not created yet
 
 ## Completed work
 
-- Repository foundation and development environment configuration
-- Project context documents
-- Backend foundation projects:
-  - `Pokedex.Api`
-  - `Pokedex.Application`
-  - `Pokedex.Domain`
-  - `Pokedex.Infrastructure`
-- Backend project boundaries
-- Unit and integration test projects
-- API baseline with controllers, OpenAPI, HTTPS redirection, and health checks
-- Health-check integration test
-- Development-only Swagger UI backed by the built-in OpenAPI document
-- Integration coverage for Development and Production API documentation behavior
-- Vue 3 and TypeScript application foundation
-- Vue Router with Home and Not Found routes
-- Pinia registration without placeholder stores
-- Vite HTTPS proxy for backend API and health requests
-- Accessible application shell and backend connectivity status
-- Vitest component coverage and Chromium Playwright smoke coverage
+- Repository and backend project foundations
+- Development-only OpenAPI and Swagger UI
+- Vue 3 frontend foundation
+- RFC 7807 Problem Details responses
+- Centralized `IExceptionHandler` implementation
+- Generic, traceable 500 responses without internal exception details
+- Lightweight process health check at `/health`
+- Strongly typed, startup-validated `PokeApi` configuration
+- Conservative camelCase System.Text.Json configuration
+- Limited built-in HTTP request logging
+- Integration coverage for health, API documentation, exception handling, and configuration validation
 
 ## Verification
 
-The backend foundation and Swagger UI passed:
+The backend platform baseline passed:
 
 - `dotnet restore`
 - `dotnet build Pokedex.slnx`
 - `dotnet test Pokedex.slnx`
 - `dotnet format Pokedex.slnx --verify-no-changes`
+- `git diff --check`
+- Live `/health`, `/openapi/v1.json`, `/swagger`, and `/swagger/index.html` checks
 
-The Vue frontend foundation passed:
-
-- `nvm use`
-- `npm ci`
-- `npm run lint`
-- `npm run type-check`
-- `npm run test:unit`
-- `npm run build`
-- `npm run test:e2e`
-- Live Vite-to-ASP.NET Core `/health` proxy check
+The test suite contains one unit test and eight integration tests.
 
 ## Remaining work
 
-- Create and review the Vue frontend foundation pull request
-- Implement Pokémon features
+- Create and review the backend platform baseline pull request
+- Implement the Pokémon List vertical slice
 - Integrate PokéAPI through the backend
+- Add caching and resilience when required by a feature
 - Add CI/CD
 - Add Docker support
 - Deploy the application
 
 ## Next recommended task
 
-After this pull request is reviewed and merged, begin Phase 4 by implementing the Pokémon List vertical slice on a new dedicated branch.
+After this pull request is reviewed and merged, begin Phase 5 by implementing the Pokémon List vertical slice on a new dedicated branch.
 
 ## Last updated
 
