@@ -16,11 +16,20 @@ The repository is organized by application layer, test type, project context, an
 │   ├── repository-structure.md
 │   └── roadmap.md
 ├── src/
-│   └── backend/
-│       ├── Pokedex.Api/
-│       ├── Pokedex.Application/
-│       ├── Pokedex.Domain/
-│       └── Pokedex.Infrastructure/
+│   ├── backend/
+│   │   ├── Pokedex.Api/
+│   │   ├── Pokedex.Application/
+│   │   ├── Pokedex.Domain/
+│   │   └── Pokedex.Infrastructure/
+│   └── frontend/
+│       └── pokedex-web/
+│           ├── e2e/
+│           ├── public/
+│           └── src/
+│               ├── assets/styles/
+│               ├── components/common/
+│               ├── router/
+│               └── views/
 ├── tests/
 │   └── backend/
 │       ├── Pokedex.IntegrationTests/
@@ -53,6 +62,16 @@ The repository is organized by application layer, test type, project context, an
 
 - `Pokedex.UnitTests` contains unit tests for Application and Domain behavior.
 - `Pokedex.IntegrationTests` exercises the API through an in-process test host.
+- Frontend component tests live alongside source under `src/**/__tests__/`.
+- Frontend Playwright smoke tests live under `src/frontend/pokedex-web/e2e/`.
+
+## Frontend
+
+- `pokedex-web` is the Vue 3, TypeScript, and Vite application.
+- `components/common` contains reusable application-level components.
+- `router` defines the Home and Not Found routes.
+- `views` contains route-level views.
+- `assets/styles` contains global design tokens and base styles.
 
 ## Context
 
@@ -62,7 +81,7 @@ The repository is organized by application layer, test type, project context, an
 - `architecture.md` records the system-level request flow and boundaries.
 - `repository-structure.md` documents the target and current repository layout.
 - `development-workflow.md` defines the branch, verification, commit, and pull request lifecycle.
-- `frontend-architecture.md` records established frontend constraints and will be expanded during Phase 3.
+- `frontend-architecture.md` records the implemented frontend foundation and its constraints.
 - `decisions.md` records accepted and rejected architectural decisions.
 
-The frontend application directories will be added during the Vue Application phase.
+Feature-specific frontend directories will be added only when their vertical slices begin.

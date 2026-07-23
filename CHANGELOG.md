@@ -18,3 +18,4 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Integration coverage for API startup and the health-check endpoint.
 - Repository-wide branch and pull request workflow.
 - Development-only Swagger UI backed by the built-in OpenAPI document.
+- Vue 3 frontend foundation with TypeScript, Router, Pinia, Vitest, and Playwright.
