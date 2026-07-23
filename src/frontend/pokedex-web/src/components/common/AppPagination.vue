@@ -39,23 +39,45 @@ const emit = defineEmits<{
   flex-wrap: wrap;
   gap: var(--space-4);
   margin-top: var(--space-8);
+  padding: var(--space-4);
+  border: 0.16rem solid #263c32;
+  border-radius: 999px;
+  background: #eff4eb;
+  box-shadow: inset 0 0 0.8rem rgb(30 54 40 / 12%);
 }
 
 button {
   min-width: 6.5rem;
   padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-link);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
-  color: var(--color-link);
+  border: 0.16rem solid #111c17;
+  border-radius: 999px;
+  background: linear-gradient(#394a42, #18251f);
+  box-shadow: 0 0.22rem 0 #09100d;
+  color: white;
   cursor: pointer;
   font-weight: 700;
 }
 
 button:disabled {
   border-color: var(--color-border);
-  color: var(--color-muted);
+  background: #9da9a1;
+  color: #435048;
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+span {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 32rem) {
+  .pagination {
+    border-radius: var(--radius-medium);
+  }
+
+  button {
+    min-width: 5.5rem;
+  }
 }
 </style>

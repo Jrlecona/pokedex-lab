@@ -121,6 +121,8 @@ The home page requests `/api/pokemon` through that proxy and displays a responsi
 
 Each card links to `/pokemon/{name}`. The route supports direct navigation and refresh, displays explicit metric measurements, types, abilities, and base stats, and provides dedicated loading, not-found, retry, and image-fallback states.
 
+The frontend uses a responsive handheld Pokédex-inspired design. Its title lettering is an original CSS treatment built from local system fonts, colored stroke, and shadow effects; it does not download or bundle a proprietary Pokémon logo font.
+
 To run both applications, start the backend in one terminal and the frontend in another:
 
 ```shell

@@ -28,6 +28,22 @@ const labels: Array<{ key: keyof PokemonStats; label: string }> = [
 </template>
 
 <style scoped>
+section {
+  height: 100%;
+  padding: var(--space-6);
+  border: 0.14rem solid #263c32;
+  border-radius: var(--radius-medium);
+  background: rgb(255 255 255 / 48%);
+  box-shadow: inset 0 0 1rem rgb(34 64 46 / 10%);
+}
+
+h2 {
+  margin-top: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+}
+
 .stats {
   display: grid;
   grid-template-columns: minmax(8rem, 1fr) auto;
@@ -40,8 +56,14 @@ dt {
 }
 
 dd {
+  min-width: 3rem;
   margin: 0;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-small);
+  background: #263c32;
+  color: white;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
+  text-align: center;
 }
 </style>
