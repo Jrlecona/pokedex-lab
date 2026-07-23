@@ -16,3 +16,4 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Health-check endpoint at `/health`.
 - OpenAPI support for the ASP.NET Core API.
 - Integration coverage for API startup and the health-check endpoint.
+- Repository-wide branch and pull request workflow.
