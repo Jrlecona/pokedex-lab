@@ -8,8 +8,8 @@ Phase 4, Backend Platform Baseline, is complete. Phase 5, Pokémon List, is next
 
 - Task: Establish backend platform baseline
 - Branch: `feature/backend-platform-baseline`
-- Status: Verified; awaiting commit and pull request
-- Pull request: Not created yet
+- Status: Verified; branch pushed
+- Pull request: Not created because GitHub CLI is unavailable
 
 ## Completed work
 
