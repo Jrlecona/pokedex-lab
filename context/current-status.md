@@ -9,7 +9,7 @@ Phase 5, Pokémon List, is complete. Phase 6, Pokémon Details, is next.
 - Task: Implement Pokémon list vertical slice
 - Branch: `feature/pokemon-list`
 - Status: Implemented and verified
-- Pull request: Pending
+- Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
 
 ## Completed work
 
