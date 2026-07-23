@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Hosting;
@@ -38,8 +39,12 @@ public sealed class ApiDocumentationTests
         using var client = application.CreateClient();
 
         using var response = await client.GetAsync("/openapi/v1.json");
+        var content = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(content);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Pokedex API", document.RootElement.GetProperty("info").GetProperty("title").GetString());
+        Assert.Equal("v1", document.RootElement.GetProperty("info").GetProperty("version").GetString());
     }
 
     /// <summary>

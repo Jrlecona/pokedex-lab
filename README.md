@@ -52,6 +52,25 @@ In the Development environment:
 
 Swagger UI and the OpenAPI document are not exposed in Production.
 
+### Backend platform configuration
+
+The API uses built-in ASP.NET Core Problem Details and centralized exception handling. Unexpected failures return a generic `application/problem+json` response with a trace identifier; internal exception details are not returned to clients.
+
+Future PokéAPI integration is configured through:
+
+```json
+{
+  "PokeApi": {
+    "BaseUrl": "https://pokeapi.co/api/v2/",
+    "TimeoutSeconds": 10
+  }
+}
+```
+
+Configuration can be overridden through standard ASP.NET Core sources, including environment variables such as `PokeApi__BaseUrl` and `PokeApi__TimeoutSeconds`. Startup fails when the base URL is not an absolute HTTP/HTTPS URI or the timeout is outside 1–120 seconds.
+
+The configuration is validated now, but the PokéAPI client and external integration are not implemented yet. The `/health` endpoint remains process-only and does not call external services.
+
 ## Frontend development
 
 The frontend requires Node.js 24, as defined in `.nvmrc`.

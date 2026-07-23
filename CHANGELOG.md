@@ -19,3 +19,9 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Repository-wide branch and pull request workflow.
 - Development-only Swagger UI backed by the built-in OpenAPI document.
 - Vue 3 frontend foundation with TypeScript, Router, Pinia, Vitest, and Playwright.
+- RFC 7807 Problem Details with centralized exception handling.
+- Startup-validated strongly typed PokéAPI configuration.
+
+### Changed
+
+- Health checks and structured request logging now form part of the backend platform baseline.
