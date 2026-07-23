@@ -32,6 +32,14 @@ The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 - Pinia is intentionally not used for request-scoped Pokémon list state.
 - Presentational card, grid, pagination, loading, and error components cover all user-facing states.
 
+## Pokémon details
+
+- Cards use semantic `RouterLink` navigation to `/pokemon/{canonicalName}`.
+- The route parameter drives details loading and supports direct navigation, refresh, and reused-view parameter changes.
+- `usePokemon` owns details server state, cancellation, stale-response protection, retry, and 404 classification.
+- Pinia is intentionally not used for Pokémon details data.
+- Focused type, ability, and stat components keep details text-readable and accessible.
+
 ## Testing
 
 - Vitest and Vue Test Utils cover components and route views without live services.

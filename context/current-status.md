@@ -2,12 +2,12 @@
 
 ## Current phase
 
-Phase 5, Pokémon List, is complete. Phase 6, Pokémon Details, is next.
+Phase 6, Pokémon Details, is complete. Phase 7, Search, is next.
 
 ## Active task
 
-- Task: Implement Pokémon list vertical slice
-- Branch: `feature/pokemon-list`
+- Task: Implement Pokémon details vertical slice
+- Branch: `feature/pokemon-details`
 - Status: Implemented and verified
 - Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
 
@@ -33,10 +33,18 @@ Phase 5, Pokémon List, is complete. Phase 6, Pokémon Details, is next.
 - Responsive Pokémon cards, pagination, loading, empty, and error states
 - Route-query pagination with browser history support
 - Deterministic unit, integration, component, and Playwright coverage
+- Public `GET /api/pokemon/{nameOrId}` details endpoint
+- Case-insensitive name and positive numeric ID lookup validation
+- Stable details DTOs with explicit metric units, ordered types and abilities, and named stats
+- Controlled 400, 404, 502, and 504 Problem Details behavior
+- 24-hour in-memory details caching without negative caching
+- Route-driven Vue details page linked from Pokémon cards
+- Cancellation-safe details composable with distinct not-found and generic error states
+- Responsive, accessible details, abilities, and stats presentation
 
 ## Verification
 
-The Pokémon list vertical slice passed:
+The Pokémon details vertical slice passed:
 
 - `dotnet restore`
 - `dotnet build Pokedex.slnx`
@@ -48,14 +56,14 @@ The Pokémon list vertical slice passed:
 - `npm run test:unit`
 - `npm run build`
 - `npm run test:e2e`
-- Live `/health`, `/openapi/v1.json`, `/swagger`, `/api/pokemon`, pagination, and invalid-input checks
+- Live health, documentation, list, name/ID/case-insensitive details, invalid-input, not-found, and cache checks
 
-The backend suite contains 17 unit tests and 14 integration tests. The frontend contains 16 unit/component tests and 2 Playwright scenarios.
+The backend suite contains 38 unit tests and 23 integration tests. The frontend contains 26 unit/component tests and 4 Playwright scenarios.
 
 ## Remaining work
 
-- Create and review the Pokémon list pull request
-- Implement Pokémon details
+- Create and review the Pokémon details pull request
+- Implement search
 - Expand resilience only when a later feature requires it
 - Add CI/CD
 - Add Docker support
@@ -63,7 +71,7 @@ The backend suite contains 17 unit tests and 14 integration tests. The frontend 
 
 ## Next recommended task
 
-After this pull request is reviewed and merged, begin Phase 6: Pokémon Details on a new dedicated branch.
+After this pull request is reviewed and merged, begin Phase 7: Search on a new dedicated branch.
 
 ## Last updated
 

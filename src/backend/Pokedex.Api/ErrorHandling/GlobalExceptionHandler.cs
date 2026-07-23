@@ -36,6 +36,11 @@ internal sealed class GlobalExceptionHandler : IExceptionHandler
 
         var (status, type, title, detail) = exception switch
         {
+            InvalidPokemonIdentifierException => (
+                StatusCodes.Status400BadRequest,
+                "https://pokedex-lab.example/problems/invalid-pokemon-identifier",
+                "Invalid Pokémon identifier.",
+                "Use a positive numeric identifier or canonical Pokémon name."),
             ExternalServiceTimeoutException => (
                 StatusCodes.Status504GatewayTimeout,
                 "https://pokedex-lab.example/problems/external-service-timeout",

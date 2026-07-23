@@ -25,6 +25,9 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Typed PokéAPI client with 30-minute in-memory list caching and safe upstream error mapping.
 - Responsive Vue Pokémon grid with route-based pagination and complete loading, empty, and error states.
 - Backend, frontend, and browser coverage for the first end-to-end vertical slice.
+- Pokémon details API with name or ID lookup, explicit measurements, and stable type, ability, and stat contracts.
+- Responsive Pokémon details page linked from list cards.
+- Deterministic backend, component, composable, and browser coverage for the details vertical slice.
 
 ### Changed
 

@@ -140,5 +140,12 @@ public sealed class PokemonEndpointTests
                     "bulbasaur",
                     "https://pokeapi.example/api/v2/pokemon/1/")]));
         }
+
+        public Task<PokemonDetailsSource?> GetPokemonDetailsAsync(
+            string normalizedNameOrId,
+            CancellationToken cancellationToken)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

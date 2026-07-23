@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import type { PokemonListItem } from '@/models/pokemon'
 
 const props = defineProps<{
@@ -17,17 +18,19 @@ function handleImageError(): void {
 
 <template>
   <article class="pokemon-card">
-    <img
-      class="pokemon-card__image"
-      :src="imageSource"
-      :alt="`${pokemon.displayName} official artwork`"
-      loading="lazy"
-      width="240"
-      height="240"
-      @error.once="handleImageError"
-    />
-    <p class="pokemon-card__number">#{{ pokemon.id.toString().padStart(3, '0') }}</p>
-    <h2>{{ pokemon.displayName }}</h2>
+    <RouterLink class="pokemon-card__link" :to="`/pokemon/${pokemon.name}`">
+      <img
+        class="pokemon-card__image"
+        :src="imageSource"
+        :alt="`${pokemon.displayName} official artwork`"
+        loading="lazy"
+        width="240"
+        height="240"
+        @error.once="handleImageError"
+      />
+      <p class="pokemon-card__number">#{{ pokemon.id.toString().padStart(3, '0') }}</p>
+      <h2>{{ pokemon.displayName }}</h2>
+    </RouterLink>
   </article>
 </template>
 
@@ -39,6 +42,16 @@ function handleImageError(): void {
   border-radius: var(--radius-medium);
   background: var(--color-surface);
   text-align: center;
+}
+
+.pokemon-card__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pokemon-card__link:hover h2 {
+  text-decoration: underline;
 }
 
 .pokemon-card__image {

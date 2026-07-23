@@ -16,6 +16,7 @@ The repository is organized by application layer, test type, project context, an
 │   ├── repository-structure.md
 │   ├── roadmap.md
 │   └── pokeapi/
+│       ├── pokemon-details.md
 │       └── pokemon-list.md
 ├── src/
 │   ├── backend/
@@ -103,3 +104,4 @@ The repository is organized by application layer, test type, project context, an
 - `decisions.md` records accepted and rejected architectural decisions.
 
 The Pokémon list is the first feature-specific vertical slice represented in this structure.
+The details slice extends the existing feature directories with a route-level details view, details composable, and focused presentation components.

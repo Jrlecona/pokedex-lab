@@ -10,11 +10,15 @@ namespace Pokedex.Api.Controllers;
 public sealed class PokemonController : ControllerBase
 {
     private readonly IPokemonListService _pokemonListService;
+    private readonly IPokemonDetailsService _pokemonDetailsService;
 
     /// <summary>Initializes the controller.</summary>
-    public PokemonController(IPokemonListService pokemonListService)
+    public PokemonController(
+        IPokemonListService pokemonListService,
+        IPokemonDetailsService pokemonDetailsService)
     {
         _pokemonListService = pokemonListService;
+        _pokemonDetailsService = pokemonDetailsService;
     }
 
     /// <summary>Gets a paginated list of Pokémon.</summary>
@@ -35,6 +39,36 @@ public sealed class PokemonController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var result = await _pokemonListService.GetAsync(page, pageSize, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Gets Pokémon details by canonical name or positive numeric identifier.</summary>
+    /// <remarks>
+    /// Height is returned in decimetres and metres. Weight is returned in hectograms and kilograms.
+    /// Types and abilities preserve source slot order, and stats use stable canonical fields.
+    /// </remarks>
+    /// <param name="nameOrId">A canonical Pokémon name such as pikachu, or an ID such as 25.</param>
+    /// <param name="cancellationToken">Cancels the request when the client disconnects.</param>
+    [HttpGet("{nameOrId}")]
+    [ProducesResponseType<PokemonDetailsDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status504GatewayTimeout)]
+    public async Task<ActionResult<PokemonDetailsDto>> GetByNameOrId(
+        string nameOrId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _pokemonDetailsService.GetAsync(nameOrId, cancellationToken);
+        if (result is null)
+        {
+            return Problem(
+                type: "https://pokedex-lab.example/problems/pokemon-not-found",
+                title: "Pokémon not found.",
+                detail: "No Pokémon matched the requested name or identifier.",
+                statusCode: StatusCodes.Status404NotFound);
+        }
+
         return Ok(result);
     }
 }

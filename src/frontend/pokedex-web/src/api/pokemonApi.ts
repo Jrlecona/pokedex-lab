@@ -1,6 +1,6 @@
 import { getJson } from '@/api/httpClient'
 import type { PaginatedResponse } from '@/models/pagination'
-import type { PokemonListItem } from '@/models/pokemon'
+import type { PokemonDetails, PokemonListItem } from '@/models/pokemon'
 
 export function getPokemonPage(
   page: number,
@@ -13,4 +13,11 @@ export function getPokemonPage(
   })
 
   return getJson<PaginatedResponse<PokemonListItem>>(`/api/pokemon?${query}`, signal)
+}
+
+export function getPokemonDetails(
+  nameOrId: string,
+  signal?: AbortSignal,
+): Promise<PokemonDetails> {
+  return getJson<PokemonDetails>(`/api/pokemon/${encodeURIComponent(nameOrId)}`, signal)
 }
