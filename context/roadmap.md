@@ -101,4 +101,27 @@
 
 ## Phase 10: GitHub Actions
 
-**Status:** Next
+- Backend formatting, Release build, tests, and diagnostics
+- Frontend lint, type-check, unit tests, and production build
+- Chromium Playwright validation
+- Compose validation and Buildx-cached image builds
+- Isolated migration and deterministic container smoke checks
+- Minimal permissions, bounded timeouts, artifacts, and unconditional cleanup
+
+**Status:** In progress — locally verified; GitHub-hosted pull-request run pending
+
+---
+
+## Post-MVP
+
+Potential initiatives after the core roadmap is complete:
+
+- Stabilization and release preparation
+- Accessibility and UI quality review
+- Security and dependency review
+- Observability improvements
+- Deployment planning
+- Species and evolution features
+- Optional AI capability
+
+These initiatives are not started and require separate scope approval.

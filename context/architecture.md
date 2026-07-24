@@ -84,3 +84,20 @@ Exception handling is registered before request logging and endpoint middleware 
 - Backend health remains a lightweight HTTP check of `/health` and does not call PokéAPI. Frontend health checks use the Nginx-only `/frontend-health` endpoint.
 - Native `dotnet run` plus Vite development and the production-style Compose workflow are both supported.
 - Local containers use plain HTTP. TLS termination is intentionally outside this local orchestration scope.
+
+## Continuous integration topology
+
+```text
+Pull request / main push / manual dispatch
+ ├── Backend
+ ├── Frontend ──▶ Frontend E2E
+ └── Backend + Frontend + Frontend E2E ──▶ Docker
+```
+
+- One GitHub Actions workflow exposes four stable, independent quality-gate names: Backend, Frontend, Frontend E2E, and Docker.
+- Backend validation restores through `global.json`, checks formatting, builds Release output, and runs isolated unit and integration tests with TRX and coverage collection.
+- Frontend validation restores through `package-lock.json`, then lints, type-checks, tests, and builds. Playwright runs separately because browser installation is heavier.
+- Docker validation builds both runtime images without publishing them, applies explicit migrations to a run-specific named volume, and checks only deterministic health, favorites, documentation, and SPA routes.
+- No required CI check calls live PokéAPI. Test doubles, browser interception, and smoke-test endpoint selection preserve the backend-only external integration boundary without introducing external availability risk.
+- Diagnostic artifacts are limited to backend TRX files and failure-only Playwright reports/test results. Images, SQLite data, source copies, and build output are not uploaded.
+- The workflow uses read-only repository permissions. Successful checks are intended as pull-request quality gates, while branch-protection configuration and merging remain owner-controlled.

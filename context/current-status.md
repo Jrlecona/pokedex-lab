@@ -2,85 +2,62 @@
 
 ## Current phase
 
-Phase 9, Docker and Local Container Orchestration, is complete. Phase 10, GitHub Actions, is next.
+Phase 10, GitHub Actions Continuous Integration, is in progress.
 
 ## Active task
 
-- Task: Containerize Pokedex Lab
-- Branch: `feature/docker-local-environment`
-- Status: Implemented and verified
+- Task: Add GitHub Actions continuous integration
+- Branch: `feature/github-actions-ci`
+- Status: Implemented and locally verified; GitHub-hosted validation pending
 - Pull request: Pending
 
-## Completed work
+## Workflow jobs
 
-- Repository, backend, frontend, Pokémon list, details, search, and persisted favorites vertical slices
-- Multi-stage backend image using official .NET 10 SDK and ASP.NET Core runtime images
-- Release publish with only runtime output copied into the backend image
-- Backend execution as the official image-provided non-root `app` user
-- Lightweight HTTP backend health check against `/health`
-- Multi-stage frontend image using Node 24 for compilation and Nginx for static runtime hosting
-- Frontend execution as the official image-provided non-root `nginx` user
-- Vue Router SPA fallback with separate backend proxy locations
-- Relative `/api`, `/health`, `/swagger`, and `/openapi` proxying to the internal backend service
-- Compose orchestration on frontend host port `3000` and backend host port `8080`
-- Health-aware frontend dependency on the backend
-- Explicit one-shot published-application migration command
-- SQLite named volume mounted at `/app/data`
-- Verified favorites persistence across container recreation and backend image rebuild
-- Container topology ADR and Docker/native workflow documentation
-- Root and frontend Docker build-context exclusions
+- **Backend**: .NET restore, formatting, Release build, unit/integration tests, coverage collection, TRX artifacts, and repository hygiene
+- **Frontend**: npm lockfile install, lint, type-check, unit/component tests, production build, and repository hygiene
+- **Frontend E2E**: Chromium installation, deterministic Playwright scenarios, and failure-only diagnostics
+- **Docker**: Compose validation, Buildx-cached image builds, explicit migrations, health-aware startup, deterministic smoke checks, and unconditional cleanup
 
-## Container verification
+The workflow runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It uses read-only repository permissions and cancels obsolete runs for the same ref.
 
-- Docker Desktop 4.41.2 with Engine 28.1.1 and Compose 2.35.1
-- Docker engine architecture: `linux/arm64`
-- `docker compose config` and the tools-profile configuration validate
-- Backend and frontend images build successfully
-- Backend and frontend containers become healthy
-- Frontend root, query, details, favorites, and unknown SPA routes return HTML successfully
-- Backend health, Swagger, OpenAPI, Pokémon list, details, search, and favorites return successful responses
-- `/api` 404 responses remain Problem Details and never receive SPA fallback
-- Static JavaScript uses the correct content type
-- Backend container runs as UID/GID `1654`; frontend runs as UID/GID `101`
-- Backend runtime contains no SDK; frontend runtime contains no Node executable
-- Backend image size: 440 MB
-- Frontend image size: 92.2 MB
-- SQLite database, WAL, and SHM files remain in `pokedex-lab_pokedex-data`
+## Local verification
 
-## Automated verification
+- Workflow YAML parses successfully
+- CI smoke script passes Bash syntax validation
+- `dotnet restore Pokedex.slnx`
+- `dotnet format Pokedex.slnx --verify-no-changes --no-restore`
+- Release build with 0 warnings and 0 errors
+- 74 backend unit tests passed with TRX and coverage output
+- 52 backend integration tests passed with TRX and coverage output
+- Node 24 dependency installation completed from `package-lock.json`
+- Frontend lint and type-check passed
+- 58 frontend unit/component tests passed
+- Frontend production build passed
+- 10 Chromium Playwright scenarios passed
+- Compose configuration and both image builds passed
+- A CI-named temporary SQLite volume applied the tracked migration and was removed by the cleanup trap
+- The bounded smoke script passed against the healthy local Compose stack
+- The full CI-named stack could not bind locally because the user's existing stack already owns ports `3000` and `8080`; it cleaned its temporary containers, network, and volume successfully
+- `git diff --check` passed
 
-- `dotnet restore`
-- `dotnet build Pokedex.slnx`
-- `dotnet test Pokedex.slnx`
-- `dotnet format Pokedex.slnx --verify-no-changes`
-- `npm ci`
-- `npm run lint`
-- `npm run type-check`
-- `npm run test:unit`
-- `npm run build`
-- `npm run test:e2e`
-- `docker version`
-- `docker compose version`
-- `docker compose config`
-- `docker compose build`
-- `docker compose run --rm backend-migrations`
-- `docker compose up -d`
-- `docker compose ps`
-- Deterministic HTTP smoke and SQLite persistence checks
-- `git diff --check`
+## GitHub-hosted verification
 
-The backend suite contains 74 unit tests and 52 integration tests. The frontend contains 58 unit/component tests and 10 Playwright scenarios.
+The first pull-request run exposed missing production assets in the isolated Frontend E2E job. The Frontend job's `dist` directory is not shared across GitHub-hosted runners, so the E2E job now builds its own Vite preview assets before Playwright starts.
+
+The correction is locally verified and awaiting a new hosted run. Phase 10 cannot be considered complete until Backend, Frontend, Frontend E2E, and Docker all pass on the hosted runner.
 
 ## Remaining work
 
-- Create and review the Docker pull request
-- Implement Phase 10 GitHub Actions after this pull request is merged
-- Expand resilience only when a later feature requires it
-- Define a cloud deployment target in a future phase
+- Commit and push the CI branch
+- Create the pull request
+- Monitor the real GitHub Actions workflow
+- Fix any hosted-run failures on this branch
+- Confirm all four required checks pass
+- Obtain user review and merge approval
 
 ## Next recommended task
 
-After this pull request is reviewed and merged, begin Phase 10: GitHub Actions on a new dedicated branch.
+After Phase 10 is verified and merged, begin stabilization and release preparation. Do not treat it as a new numbered roadmap phase until scope is approved and documented.
 
 ## Last updated
 

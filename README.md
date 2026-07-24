@@ -232,6 +232,52 @@ Warning: `docker compose down --volumes` permanently deletes the SQLite favorite
 - Direct Vue routes such as `/pokemon/pikachu` and `/favorites` are served through Nginx SPA fallback. Paths under `/api` never use that fallback.
 - Do not delete the named volume when normal container recreation or rebuild persistence is desired.
 
+## Continuous integration
+
+GitHub Actions validation is defined in `.github/workflows/ci.yml`. It runs for pull requests targeting `main`, pushes to `main`, and manual workflow dispatches.
+
+The workflow exposes four stable checks suitable for branch protection:
+
+- **Backend** restores with `global.json`, verifies formatting, builds in Release, runs unit and integration tests with TRX and coverage collection, and checks repository hygiene.
+- **Frontend** restores from `package-lock.json`, lints, type-checks, runs unit/component tests, builds production assets, and checks repository hygiene.
+- **Frontend E2E** installs only Playwright Chromium and runs the deterministic browser suite against Vite preview.
+- **Docker** validates Compose, builds both images without publishing, applies migrations to a CI-specific SQLite volume, starts the stack, runs bounded smoke checks, and always removes its containers and volume.
+
+Backend TRX files are retained for seven days. Playwright reports and test results are retained for seven days only when the E2E job fails. Docker images, SQLite databases, build output, and dependency caches are not uploaded as artifacts.
+
+Required CI paths do not call live PokéAPI. Backend tests use test doubles, Playwright intercepts browser API requests, and Docker smoke tests call only health, favorites, Swagger/OpenAPI, and static SPA routes.
+
+Local equivalents are:
+
+```shell
+dotnet restore Pokedex.slnx
+dotnet format Pokedex.slnx --verify-no-changes --no-restore
+dotnet build Pokedex.slnx --configuration Release --no-restore
+dotnet test Pokedex.slnx --configuration Release --no-build
+```
+
+```shell
+nvm use
+cd src/frontend/pokedex-web
+npm ci
+npm run lint
+npm run type-check
+npm run test:unit
+npm run build
+npm run test:e2e
+```
+
+```shell
+docker compose --profile tools config
+docker compose build
+docker compose run --rm backend-migrations
+docker compose up -d --no-build
+scripts/ci/docker-smoke-test.sh
+docker compose down
+```
+
+Recommended `main` branch protection should require **Backend**, **Frontend**, **Frontend E2E**, and **Docker**. Branch-protection settings remain a manual repository-owner responsibility.
+
 ## Frontend development
 
 The frontend requires Node.js 24, as defined in `.nvmrc`.
