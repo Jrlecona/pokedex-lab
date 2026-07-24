@@ -37,6 +37,10 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Pinia favorites state synchronized across list, search, details, and Favorites routes.
 - Accessible favorite controls and a persisted Favorites page.
 - Relational, integration, store, component, and browser coverage for favorites.
+- Multi-stage .NET 10 backend and Node 24/Nginx frontend container images.
+- Docker Compose orchestration with service health checks and health-aware startup.
+- Persistent SQLite named volume with an explicit one-shot migration command.
+- Nginx static SPA hosting and internal proxying for relative backend requests.
 
 ### Changed
 

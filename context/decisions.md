@@ -123,3 +123,17 @@ Use Pinia for cross-route state, with the backend database as the source of trut
 ### Reason
 
 Favorites must survive frontend and backend restarts without adding authentication or production database infrastructure. SQLite provides relational constraints and migrations, while Pinia synchronizes confirmed state without treating localStorage as authoritative.
+
+---
+
+## ADR-010
+
+### Decision
+
+Use multi-stage Docker builds with official .NET 10 SDK and ASP.NET Core runtime images for the backend, Node 24 only for frontend compilation, and Nginx for non-root static Vue hosting and internal backend proxying.
+
+Docker Compose connects the services, publishes frontend port `3000` and backend port `8080`, and stores SQLite data in a named volume mounted at `/app/data`. Migrations remain explicit through a one-shot published-application command. Native development remains supported, and local containers use HTTP without embedded TLS.
+
+### Reason
+
+This topology provides a reproducible production-style local runtime while keeping browser API URLs relative, build toolchains out of runtime images, SQLite data outside container layers, and existing architecture and migration boundaries intact.
