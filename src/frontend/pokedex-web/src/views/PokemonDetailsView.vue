@@ -186,7 +186,7 @@ watch(
 
 .measurements {
   display: flex;
-  gap: var(--space-8);
+  gap: var(--space-4);
   margin-block: var(--space-6) 0;
 }
 
