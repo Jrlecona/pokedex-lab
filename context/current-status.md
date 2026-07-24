@@ -2,53 +2,51 @@
 
 ## Current phase
 
-Post-MVP accessibility and UI quality refinement. This is not a new numbered roadmap phase.
+Post-MVP stabilization and developer workflow refinement. This is not a new numbered roadmap
+phase.
 
 ## Active task
 
-- Task: Replace card and details favorite buttons with heart icons
-- Branch: `feature/heart-favorite-button`
+- Task: Strengthen agent guidance and add repository-local skills
+- Branch: `docs/agent-guidance-skills`
 - Status: Implemented and locally verified
 - Pull request: Pending
 
 ## Implementation
 
-- Pokémon cards render a compact top-right heart through the shared `FavoriteButton`.
-- The Pokémon details panel uses the same compact top-right heart presentation.
-- The icon-only card variant uses an inline SVG, dynamic accessible labels, `aria-pressed`, a
-  visible focus treatment, and a 44 × 44 CSS pixel touch target.
-- Outlined and filled shapes distinguish non-favorite and favorite states without relying only on
-  color.
-- Pending operations disable the control and show a compact activity indicator.
-- Failed writes preserve the last server-confirmed state and announce a safe error through a
-  screen-reader-only live alert.
-- Card navigation remains a separate `RouterLink`; the heart is never nested inside it.
-- Favorites persistence, API behavior, and Pinia synchronization are unchanged.
+- `AGENTS.md` reflects the current ASP.NET Core, .NET 10, C#, Vue, TypeScript, Vite, EF Core,
+  SQLite, Docker, GitHub Actions, and PokéAPI architecture.
+- Durable repository policy remains in `AGENTS.md`; detailed procedures use progressive disclosure
+  through repository skills.
+- `pokedex-verify-change` selects backend, frontend, Playwright, persistence, Docker, CI, and
+  documentation verification.
+- `pokedex-debug-local-runtime` provides evidence-first native and Docker diagnosis while
+  protecting user-owned containers and SQLite data.
+- `pokedex-add-vertical-slice` guides stable ASP.NET Core-to-Vue features with isolated PokéAPI
+  integration and complete boundary testing.
+- Each skill includes valid `SKILL.md` frontmatter and generated `agents/openai.yaml` interface
+  metadata.
 
-## Local verification
+## Verification
 
-- `nvm use` selected Node.js 24.18.0
-- `npm ci` completed successfully
-- `npm run lint` passed
-- `npm run type-check` passed
-- `npm run test:unit` passed: 16 files and 63 tests
-- `npm run build` passed
-- `npm run test:e2e` passed: 10 Chromium scenarios
+- All three skills passed the skill-creator `quick_validate.py` validator
+- Skill UI metadata and repository paths were reviewed
+- Architecture guidance matches the current project references
+- Markdown fences and template placeholders were checked
 - `git diff --check` passed
-- Interactive browser-based visual inspection was unavailable in this session
 
 ## Remaining work
 
-- Commit and push the feature branch
+- Commit and push the task branch
 - Create a pull request targeting `main`
-- Confirm Backend, Frontend, Frontend E2E, and Docker GitHub Actions checks pass
+- Confirm required GitHub Actions checks pass
 - Obtain user review and merge approval
 
 ## Next recommended task
 
-Review the heart-control pull request, including desktop and mobile screenshots, then merge only
-after all required GitHub Actions checks pass.
+Forward-test the new skills during real project work and refine only where their guidance proves
+incomplete or inefficient.
 
 ## Last updated
 
-July 23, 2026
+July 24, 2026

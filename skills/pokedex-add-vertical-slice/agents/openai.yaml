@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pokedex Add Vertical Slice"
+  short_description: "Implement full-stack Pokedex vertical slices"
+  default_prompt: "Use $pokedex-add-vertical-slice to plan and implement this Pokedex Lab feature end to end."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pokedex Verify Change"
+  short_description: "Select and run scoped project verification"
+  default_prompt: "Use $pokedex-verify-change to verify the current Pokedex Lab changes."

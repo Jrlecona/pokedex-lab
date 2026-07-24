@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pokedex Debug Local Runtime"
+  short_description: "Diagnose native and Docker runtime failures"
+  default_prompt: "Use $pokedex-debug-local-runtime to diagnose this local Pokedex Lab failure safely."
