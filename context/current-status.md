@@ -42,7 +42,9 @@ The workflow runs for pull requests targeting `main`, pushes to `main`, and manu
 
 ## GitHub-hosted verification
 
-Not yet available. Phase 10 cannot be considered complete until a pull request triggers GitHub Actions and Backend, Frontend, Frontend E2E, and Docker all pass on the hosted runner.
+The first pull-request run exposed missing production assets in the isolated Frontend E2E job. The Frontend job's `dist` directory is not shared across GitHub-hosted runners, so the E2E job now builds its own Vite preview assets before Playwright starts.
+
+The correction is locally verified and awaiting a new hosted run. Phase 10 cannot be considered complete until Backend, Frontend, Frontend E2E, and Docker all pass on the hosted runner.
 
 ## Remaining work
 
