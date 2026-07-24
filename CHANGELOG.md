@@ -41,6 +41,10 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Docker Compose orchestration with service health checks and health-aware startup.
 - Persistent SQLite named volume with an explicit one-shot migration command.
 - Nginx static SPA hosting and internal proxying for relative backend requests.
+- GitHub Actions CI for backend, frontend, Playwright, and Docker validation.
+- Diagnostic backend test and failure-only Playwright artifacts.
+- Buildx-cached backend and frontend image builds without registry publishing.
+- Isolated Compose migration, health, routing, and favorites smoke checks.
 
 ### Changed
 

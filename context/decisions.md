@@ -137,3 +137,17 @@ Docker Compose connects the services, publishes frontend port `3000` and backend
 ### Reason
 
 This topology provides a reproducible production-style local runtime while keeping browser API URLs relative, build toolchains out of runtime images, SQLite data outside container layers, and existing architecture and migration boundaries intact.
+
+---
+
+## ADR-011
+
+### Decision
+
+Use one GitHub Actions CI workflow with separate Backend, Frontend, Frontend E2E, and Docker jobs on pull requests to `main`, pushes to `main`, and manual dispatch.
+
+Grant only read access to repository contents. Use the npm lockfile cache and Docker Buildx GitHub Actions cache, build images without publishing, and isolate required checks from live PokéAPI. Keep branch-protection configuration manual.
+
+### Reason
+
+Stable, scoped jobs provide understandable pull-request quality gates and useful failure isolation without introducing deployment authority, secrets, external-service fragility, or disconnected workflow maintenance.

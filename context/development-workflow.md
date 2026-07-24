@@ -15,6 +15,7 @@ Task request
   → commit
   → push
   → pull request
+  → GitHub Actions checks
   → user review
   → corrections
   → user-approved merge
@@ -46,6 +47,7 @@ Codex acts as the pair-programming and implementation agent and:
 - Creates Conventional Commits.
 - Pushes task branches.
 - Creates pull requests targeting `main`.
+- Monitors GitHub Actions checks and fixes failures on the same branch.
 - Addresses review feedback on the same branch and pull request.
 - Never approves or merges its own work.
 
@@ -131,7 +133,9 @@ After successful verification:
 3. Commit using a Conventional Commit message.
 4. Push the dedicated branch.
 5. Create a pull request targeting `main`.
-6. Return the pull request URL and wait for user review.
+6. Wait for Backend, Frontend, Frontend E2E, and Docker checks to pass.
+7. Address failures on the same branch and push corrections.
+8. Return the pull request and workflow-run URLs for user review.
 
 Each pull request must document:
 
@@ -148,5 +152,7 @@ Each pull request must document:
 If GitHub CLI or authentication is unavailable, push the branch if possible, provide the exact pull request title and complete pull request body, and clearly state that the pull request was not created.
 
 Codex must never approve or merge its own pull request. Corrections requested during review remain on the same task branch and pull request.
+
+The user reviews and merges only after all required GitHub Actions checks pass. Branch protection should require the stable Backend, Frontend, Frontend E2E, and Docker checks, but repository settings remain manually controlled by the owner.
 
 After the user confirms the pull request was merged, the next task begins by switching to `main`, pulling `origin/main` with `--ff-only`, confirming a clean working tree, and creating a new dedicated branch.

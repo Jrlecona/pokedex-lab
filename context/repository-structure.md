@@ -6,6 +6,8 @@ The repository is organized by application layer, test type, project context, an
 .
 ├── .dockerignore
 ├── .github/
+│   ├── workflows/
+│   │   └── ci.yml
 │   └── pull_request_template.md
 ├── .config/
 │   └── dotnet-tools.json
@@ -25,7 +27,11 @@ The repository is organized by application layer, test type, project context, an
 ├── docs/
 │   └── adr/
 │       ├── 0004-use-sqlite-for-favorites.md
-│       └── 0005-containerize-local-environment.md
+│       ├── 0005-containerize-local-environment.md
+│       └── 0006-github-actions-ci.md
+├── scripts/
+│   └── ci/
+│       └── docker-smoke-test.sh
 ├── src/
 │   ├── backend/
 │   │   ├── Pokedex.Api/
@@ -84,6 +90,8 @@ The repository is organized by application layer, test type, project context, an
 - `Pokedex.slnx` contains the backend and test projects.
 - `.dockerignore` excludes repository, build, test, secret, and database artifacts from root-context image builds.
 - `compose.yaml` orchestrates the backend, frontend, explicit migration command, and persistent SQLite volume.
+- `.github/workflows/ci.yml` validates backend, frontend, browser, and Docker behavior on GitHub-hosted Linux runners.
+- `scripts/ci/docker-smoke-test.sh` provides bounded, deterministic container readiness and smoke checks for CI and local use.
 
 ## Backend
 
