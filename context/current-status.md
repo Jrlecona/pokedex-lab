@@ -7,45 +7,40 @@ phase.
 
 ## Active task
 
-- Task: Strengthen agent guidance and add repository-local skills
-- Branch: `docs/agent-guidance-skills`
+- Task: Replace text-only Pokémon type labels with accessible type icons
+- Branch: `feature/pokemon-type-icons`
 - Status: Implemented and locally verified
 - Pull request: Pending
 
 ## Implementation
 
-- `AGENTS.md` reflects the current ASP.NET Core, .NET 10, C#, Vue, TypeScript, Vite, EF Core,
-  SQLite, Docker, GitHub Actions, and PokéAPI architecture.
-- Durable repository policy remains in `AGENTS.md`; detailed procedures use progressive disclosure
-  through repository skills.
-- `pokedex-verify-change` selects backend, frontend, Playwright, persistence, Docker, CI, and
-  documentation verification.
-- `pokedex-debug-local-runtime` provides evidence-first native and Docker diagnosis while
-  protecting user-owned containers and SQLite data.
-- `pokedex-add-vertical-slice` guides stable ASP.NET Core-to-Vue features with isolated PokéAPI
-  integration and complete boundary testing.
-- Each skill includes valid `SKILL.md` frontmatter and generated `agents/openai.yaml` interface
-  metadata.
+- A typed presentation map defines the display name, color, foreground, and local inline SVG path
+  for every canonical Pokémon type returned by the API.
+- `PokemonTypeBadge` supports a compact accessible icon and an icon-plus-name badge without an
+  icon package or raster sprite.
+- Unknown type names render a neutral question-mark fallback instead of failing.
+- Pokémon details preserve backend type order and use the labeled badge variant.
 
 ## Verification
 
-- All three skills passed the skill-creator `quick_validate.py` validator
-- Skill UI metadata and repository paths were reviewed
-- Architecture guidance matches the current project references
-- Markdown fences and template placeholders were checked
+- Node.js 24.18.0 selected through `.nvmrc`
+- Clean dependency installation completed with `npm ci`
+- Frontend lint and TypeScript checks passed
+- All 84 Vitest tests passed
+- Production Vite build passed
+- All 10 Playwright Chromium tests passed
 - `git diff --check` passed
 
 ## Remaining work
 
-- Commit and push the task branch
+- Push the task branch
 - Create a pull request targeting `main`
 - Confirm required GitHub Actions checks pass
 - Obtain user review and merge approval
 
 ## Next recommended task
 
-Forward-test the new skills during real project work and refine only where their guidance proves
-incomplete or inefficient.
+Review the icon treatment across responsive details layouts, then continue post-MVP stabilization.
 
 ## Last updated
 

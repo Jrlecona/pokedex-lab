@@ -77,6 +77,7 @@ watch(
               v-for="type in details.pokemon.value.types"
               :key="type.slot"
               :name="type.name"
+              variant="badge"
             />
           </div>
           <dl class="measurements">

@@ -7,6 +7,11 @@ import PokemonCard from '@/components/pokemon/PokemonCard.vue'
 import PokemonGrid from '@/components/pokemon/PokemonGrid.vue'
 import PokemonStats from '@/components/pokemon/PokemonStats.vue'
 import PokemonTypeBadge from '@/components/pokemon/PokemonTypeBadge.vue'
+import {
+  getPokemonTypePresentation,
+  pokemonTypeDefinitions,
+  pokemonTypeNames,
+} from '@/models/pokemonTypes'
 import { useFavoritesStore } from '@/stores/favoritesStore'
 
 const pokemon = {
@@ -123,10 +128,57 @@ function initializedPinia() {
   return pinia
 }
 
-describe('Pokemon detail components', () => {
-  it('renders readable types and hidden abilities', () => {
-    expect(mount(PokemonTypeBadge, { props: { name: 'flying' } }).text()).toBe('Flying')
+describe('PokemonTypeBadge', () => {
+  it.each(pokemonTypeNames)('maps the canonical %s type to a complete presentation', (name) => {
+    const presentation = getPokemonTypePresentation(name)
 
+    expect(presentation).toMatchObject({
+      name,
+      displayName: pokemonTypeDefinitions[name].displayName,
+      color: pokemonTypeDefinitions[name].color,
+      isKnown: true,
+    })
+    expect(presentation.icon).not.toBe('')
+  })
+
+  it('renders an icon and visible type name in the badge variant', () => {
+    const wrapper = mount(PokemonTypeBadge, {
+      props: { name: 'flying', variant: 'badge' },
+    })
+
+    expect(wrapper.text()).toBe('Flying')
+    expect(wrapper.attributes('title')).toBe('Flying type')
+    expect(wrapper.attributes('role')).toBeUndefined()
+    expect(wrapper.get('svg').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.get('svg').attributes('focusable')).toBe('false')
+  })
+
+  it('renders a labeled icon without visible text in the compact variant', () => {
+    const wrapper = mount(PokemonTypeBadge, {
+      props: { name: 'water', variant: 'icon' },
+    })
+
+    expect(wrapper.text()).toBe('')
+    expect(wrapper.attributes('role')).toBe('img')
+    expect(wrapper.attributes('aria-label')).toBe('Water type')
+    expect(wrapper.attributes('title')).toBe('Water type')
+    expect(wrapper.get('svg').attributes('aria-hidden')).toBe('true')
+  })
+
+  it('uses a safe fallback for unknown types', () => {
+    const wrapper = mount(PokemonTypeBadge, {
+      props: { name: 'cosmic-type' },
+    })
+
+    expect(wrapper.text()).toBe('Cosmic Type')
+    expect(wrapper.attributes('data-known-type')).toBe('false')
+    expect(wrapper.attributes('title')).toBe('Cosmic Type type')
+    expect(wrapper.get('path').attributes('d')).not.toBe('')
+  })
+})
+
+describe('Pokemon detail components', () => {
+  it('renders hidden abilities', () => {
     const abilities = mount(PokemonAbilities, {
       props: {
         abilities: [

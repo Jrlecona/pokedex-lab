@@ -47,6 +47,8 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Diagnostic backend test and failure-only Playwright artifacts.
 - Buildx-cached backend and frontend image builds without registry publishing.
 - Isolated Compose migration, health, routing, and favorites smoke checks.
+- Reusable, accessible inline SVG icons for all canonical Pokémon types, including compact and
+  labeled presentation variants with an unknown-type fallback.
 
 ### Changed
 
@@ -57,3 +59,4 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Health checks and structured request logging now form part of the backend platform baseline.
 - The Vue interface now uses a responsive, accessible handheld Pokédex-inspired visual design.
 - The Pokedex Lab wordmark now uses an original Pokémon-inspired CSS treatment without external font assets.
+- Pokémon details now present types with reference-inspired colored symbols alongside their names.

@@ -29,6 +29,9 @@ The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 - The Pokedex Lab wordmark uses local CSS, system display fonts, stroke, and shadow effects rather than a downloaded proprietary logo font.
 - Shared tokens define the device palette, screen surfaces, shadows, spacing, and accessible focus treatment.
 - Cards, controls, loading/error states, details panels, and type badges share the same responsive visual language.
+- A centralized typed map provides local inline SVG paths, labels, and colors for all canonical
+  Pokémon types. `PokemonTypeBadge` exposes compact icon-only and labeled badge variants, preserves
+  text or accessible names alongside color, and falls back safely for unknown types.
 
 ## Pokémon list
 
@@ -45,7 +48,8 @@ The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 - The route parameter drives details loading and supports direct navigation, refresh, and reused-view parameter changes.
 - `usePokemon` owns details server state, cancellation, stale-response protection, retry, and 404 classification.
 - Pinia is intentionally not used for Pokémon details data.
-- Focused type, ability, and stat components keep details text-readable and accessible.
+- Focused type, ability, and stat components keep details text-readable and accessible; details use
+  labeled type icons in the order supplied by the backend.
 
 ## Pokémon search
 

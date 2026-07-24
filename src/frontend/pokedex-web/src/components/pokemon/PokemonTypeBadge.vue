@@ -1,103 +1,93 @@
 <script setup lang="ts">
-defineProps<{
-  name: string
-}>()
+import { computed } from 'vue'
+import { getPokemonTypePresentation } from '@/models/pokemonTypes'
 
-function formatType(value: string): string {
-  return value
-    .split('-')
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ')
-}
+const props = withDefaults(
+  defineProps<{
+    name: string
+    variant?: 'icon' | 'badge'
+  }>(),
+  {
+    variant: 'badge',
+  },
+)
+
+const type = computed(() => getPokemonTypePresentation(props.name))
+const accessibleName = computed(() => `${type.value.displayName} type`)
+const style = computed(() => ({
+  '--type-color': type.value.color,
+  '--type-foreground': type.value.foreground,
+}))
 </script>
 
 <template>
-  <span class="type-badge" :class="`type-badge--${name}`">{{ formatType(name) }}</span>
+  <span
+    class="type-badge"
+    :class="`type-badge--${variant}`"
+    :style="style"
+    :data-type="type.name"
+    :data-known-type="type.isKnown"
+    :role="variant === 'icon' ? 'img' : undefined"
+    :aria-label="variant === 'icon' ? accessibleName : undefined"
+    :title="accessibleName"
+  >
+    <span class="type-badge__symbol" aria-hidden="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path :d="type.icon" />
+      </svg>
+    </span>
+    <span v-if="variant === 'badge'" class="type-badge__name">{{ type.displayName }}</span>
+  </span>
 </template>
 
 <style scoped>
 .type-badge {
-  display: inline-block;
-  padding: var(--space-1) var(--space-3);
-  border: 0.12rem solid rgb(0 0 0 / 35%);
+  --type-color: #718096;
+  --type-foreground: #ffffff;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border: 0.12rem solid rgb(0 0 0 / 36%);
+  background: var(--type-color);
+  box-shadow:
+    inset 0 0.1rem 0 rgb(255 255 255 / 35%),
+    0 0.16rem 0 rgb(23 37 30 / 28%);
+  color: var(--type-foreground);
+}
+
+.type-badge--badge {
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
   border-radius: 999px;
-  background: #718096;
-  box-shadow: inset 0 0.1rem 0 rgb(255 255 255 / 32%);
-  color: white;
-  font-weight: 700;
-  text-shadow: 0 0.08rem 0 rgb(0 0 0 / 45%);
 }
 
-.type-badge--normal {
-  background: #767676;
+.type-badge--icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
 }
 
-.type-badge--fire {
-  background: #c74422;
+.type-badge__symbol {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
 }
 
-.type-badge--water {
-  background: #3273c8;
+.type-badge__symbol svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  fill: currentcolor;
 }
 
-.type-badge--electric {
-  background: #b68000;
-}
-
-.type-badge--grass {
-  background: #347a3c;
-}
-
-.type-badge--ice {
-  background: #31828a;
-}
-
-.type-badge--fighting {
-  background: #98402f;
-}
-
-.type-badge--poison {
-  background: #86458e;
-}
-
-.type-badge--ground {
-  background: #8b652d;
-}
-
-.type-badge--flying {
-  background: #5969ad;
-}
-
-.type-badge--psychic {
-  background: #b83261;
-}
-
-.type-badge--bug {
-  background: #66791d;
-}
-
-.type-badge--rock {
-  background: #76662f;
-}
-
-.type-badge--ghost {
-  background: #585180;
-}
-
-.type-badge--dragon {
-  background: #5940a7;
-}
-
-.type-badge--dark {
-  background: #51433c;
-}
-
-.type-badge--steel {
-  background: #65727a;
-}
-
-.type-badge--fairy {
-  background: #a84f79;
+.type-badge__name {
+  color: inherit;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 0.08rem 0 rgb(0 0 0 / 32%);
 }
 </style>

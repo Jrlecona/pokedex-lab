@@ -50,6 +50,8 @@ describe('PokemonDetailsView', () => {
     expect(wrapper.get('h1').text()).toBe('Pikachu')
     expect(wrapper.text()).toContain('#025')
     expect(wrapper.text()).toContain('Electric')
+    expect(wrapper.get('[data-type="electric"]').attributes('title')).toBe('Electric type')
+    expect(wrapper.get('[data-type="electric"] svg').attributes('aria-hidden')).toBe('true')
     expect(wrapper.text()).toContain('0.4 m')
     expect(wrapper.text()).toContain('6 kg')
     expect(wrapper.text()).toContain('Hidden ability')
