@@ -57,6 +57,36 @@ public sealed class FavoritesEndpointTests
         Assert.Empty(await client.GetFromJsonAsync<FavoritePokemonDto[]>("/api/favorites") ?? []);
     }
 
+    /// <summary>Verifies favorites are returned by ascending Pokémon number.</summary>
+    [Fact]
+    public async Task GetFavorites_ReturnsAscendingPokemonNumberOrder()
+    {
+        await using var fixture = await FavoritesApplication.CreateAsync();
+        using var client = fixture.Application.CreateClient();
+
+        using var charizardResponse = await client.PostAsJsonAsync(
+            "/api/favorites",
+            new AddFavoritePokemonRequest(
+                6,
+                "charizard",
+                "Charizard",
+                "https://images.test/6.png"));
+        using var bulbasaurResponse = await client.PostAsJsonAsync(
+            "/api/favorites",
+            new AddFavoritePokemonRequest(
+                1,
+                "bulbasaur",
+                "Bulbasaur",
+                "https://images.test/1.png"));
+
+        charizardResponse.EnsureSuccessStatusCode();
+        bulbasaurResponse.EnsureSuccessStatusCode();
+        var favorites = await client.GetFromJsonAsync<FavoritePokemonDto[]>("/api/favorites");
+
+        Assert.NotNull(favorites);
+        Assert.Equal([1, 6], favorites.Select(favorite => favorite.PokemonId));
+    }
+
     /// <summary>Verifies missing and invalid identifiers return safe Problem Details.</summary>
     [Theory]
     [InlineData("/api/favorites/999", HttpStatusCode.NotFound)]

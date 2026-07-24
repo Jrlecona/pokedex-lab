@@ -71,20 +71,20 @@ public sealed class FavoritePokemonServiceTests
         Assert.Single(await store.GetAllAsync(CancellationToken.None));
     }
 
-    /// <summary>Verifies newest-first ordering is preserved from the persistence boundary.</summary>
+    /// <summary>Verifies Pokémon-number ordering is preserved from the persistence boundary.</summary>
     [Fact]
     public async Task GetAllAsync_ReturnsDeterministicStoreOrder()
     {
         var store = new FakeFavoritePokemonStore(
         [
-            Record(25, "pikachu", Now.UtcDateTime),
             Record(1, "bulbasaur", Now.UtcDateTime.AddMinutes(-1)),
+            Record(25, "pikachu", Now.UtcDateTime),
         ]);
         var service = CreateService(store);
 
         var favorites = await service.GetAllAsync(CancellationToken.None);
 
-        Assert.Equal([25, 1], favorites.Select(favorite => favorite.PokemonId));
+        Assert.Equal([1, 25], favorites.Select(favorite => favorite.PokemonId));
         Assert.DoesNotContain(
             typeof(FavoritePokemonDto).GetProperties(),
             property => property.Name == "Id");

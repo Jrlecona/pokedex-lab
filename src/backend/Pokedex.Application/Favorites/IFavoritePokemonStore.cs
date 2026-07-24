@@ -3,7 +3,7 @@ namespace Pokedex.Application.Favorites;
 /// <summary>Defines focused persistence operations for Pokémon favorites.</summary>
 public interface IFavoritePokemonStore
 {
-    /// <summary>Gets favorites ordered from most recently created to oldest.</summary>
+    /// <summary>Gets favorites ordered by ascending Pokémon identifier.</summary>
     Task<IReadOnlyList<FavoritePokemonRecord>> GetAllAsync(CancellationToken cancellationToken);
 
     /// <summary>Gets a favorite by its stable Pokémon identifier.</summary>

@@ -16,6 +16,13 @@ const candidate = {
   displayName: 'Pikachu',
   imageUrl: favorite.imageUrl,
 }
+const bulbasaurFavorite = {
+  pokemonId: 1,
+  name: 'bulbasaur',
+  displayName: 'Bulbasaur',
+  imageUrl: 'https://images.test/1.png',
+  createdAtUtc: '2026-07-23T18:01:00Z',
+}
 
 describe('favoritesStore', () => {
   beforeEach(() => setActivePinia(createPinia()))
@@ -36,6 +43,24 @@ describe('favoritesStore', () => {
     expect(store.initialized).toBe(true)
     expect(store.isFavorite(25)).toBe(true)
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('orders loaded and newly added favorites by Pokemon number', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify([favorite, bulbasaurFavorite]), { status: 200 }),
+      )
+      .mockResolvedValueOnce(new Response(JSON.stringify(favorite), { status: 201 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const store = useFavoritesStore()
+
+    await store.loadFavorites()
+    expect(store.favorites.map((item) => item.pokemonId)).toEqual([1, 25])
+
+    store.favorites = [bulbasaurFavorite]
+    await store.addFavorite(candidate)
+    expect(store.favorites.map((item) => item.pokemonId)).toEqual([1, 25])
   })
 
   it('adds, prevents duplicate local adds, and removes favorites', async () => {

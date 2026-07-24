@@ -146,7 +146,7 @@ The application does not use `EnsureCreated` or automatically apply migrations a
 
 Favorites are one shared local collection because authentication is not implemented. SQLite stores only the Pokémon ID, canonical name, display name, artwork URL, and server-assigned creation time. PokéAPI remains authoritative.
 
-- `GET /api/favorites` returns favorites newest first.
+- `GET /api/favorites` returns favorites ordered by ascending Pokémon number.
 - `GET /api/favorites/{pokemonId}` returns one favorite or 404 Problem Details.
 - `POST /api/favorites` returns 201 when created and 200 when already saved.
 - `DELETE /api/favorites/{pokemonId}` returns 204 whether or not it existed.

@@ -23,8 +23,7 @@ public sealed class FavoritePokemonStore : IFavoritePokemonStore
     {
         return await _dbContext.FavoritePokemon
             .AsNoTracking()
-            .OrderByDescending(favorite => favorite.CreatedAtUtc)
-            .ThenBy(favorite => favorite.PokemonId)
+            .OrderBy(favorite => favorite.PokemonId)
             .Select(favorite => Map(favorite))
             .ToArrayAsync(cancellationToken);
     }

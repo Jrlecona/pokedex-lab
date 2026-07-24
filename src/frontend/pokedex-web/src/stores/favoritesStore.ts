@@ -7,6 +7,10 @@ import {
 } from '@/api/favoritesApi'
 import type { FavoriteCandidate, FavoritePokemon } from '@/models/favorite'
 
+function orderByPokemonId(favorites: FavoritePokemon[]): FavoritePokemon[] {
+  return [...favorites].sort((left, right) => left.pokemonId - right.pokemonId)
+}
+
 export const useFavoritesStore = defineStore('favorites', () => {
   const favorites = ref<FavoritePokemon[]>([])
   const isLoading = ref(false)
@@ -33,7 +37,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
     error.value = null
     loadPromise = getFavorites(signal)
       .then((result) => {
-        favorites.value = result
+        favorites.value = orderByPokemonId(result)
         initialized.value = true
       })
       .catch((loadError: unknown) => {
@@ -65,10 +69,10 @@ export const useFavoritesStore = defineStore('favorites', () => {
         displayName: pokemon.displayName,
         imageUrl: pokemon.imageUrl,
       })
-      favorites.value = [
+      favorites.value = orderByPokemonId([
         favorite,
         ...favorites.value.filter((candidate) => candidate.pokemonId !== favorite.pokemonId),
-      ]
+      ])
     } catch (actionError) {
       error.value = 'The favorite could not be saved.'
       throw actionError

@@ -17,7 +17,7 @@ public sealed class FavoritesController : ControllerBase
         _favoritePokemonService = favoritePokemonService;
     }
 
-    /// <summary>Gets all saved favorites, newest first.</summary>
+    /// <summary>Gets all saved favorites ordered by ascending Pokémon identifier.</summary>
     /// <remarks>Returns an empty array when the shared local collection has no favorites.</remarks>
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<FavoritePokemonDto>>(StatusCodes.Status200OK)]

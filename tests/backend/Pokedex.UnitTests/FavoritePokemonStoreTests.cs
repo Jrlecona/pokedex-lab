@@ -34,7 +34,7 @@ public sealed class FavoritePokemonStoreTests
         Assert.Equal("pikachu", persisted.Name);
     }
 
-    /// <summary>Verifies insert, newest-first ordering, removal, and idempotent removal.</summary>
+    /// <summary>Verifies insert, Pokémon-number ordering, removal, and idempotent removal.</summary>
     [Fact]
     public async Task Store_ProvidesOrderedCrudBehavior()
     {
@@ -46,7 +46,7 @@ public sealed class FavoritePokemonStoreTests
         await store.AddAsync(Record(25, createdAt: DateTime.UtcNow), CancellationToken.None);
 
         var favorites = await store.GetAllAsync(CancellationToken.None);
-        Assert.Equal([25, 1], favorites.Select(favorite => favorite.PokemonId));
+        Assert.Equal([1, 25], favorites.Select(favorite => favorite.PokemonId));
 
         await store.RemoveAsync(25, CancellationToken.None);
         await store.RemoveAsync(25, CancellationToken.None);
