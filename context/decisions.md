@@ -151,3 +151,18 @@ Grant only read access to repository contents. Use the npm lockfile cache and Do
 ### Reason
 
 Stable, scoped jobs provide understandable pull-request quality gates and useful failure isolation without introducing deployment authority, secrets, external-service fragility, or disconnected workflow maintenance.
+
+---
+
+## ADR-012
+
+### Decision
+
+Use an inline SVG heart for icon-only favorite controls on Pokémon cards, with dynamic accessible
+labels and `aria-pressed`. Keep the card action separate from its details link and retain the
+shared component's text presentation on the details page.
+
+### Reason
+
+One reusable control preserves favorite-store behavior across routes, provides an accessible
+compact card action, and avoids adding an icon dependency for a single symbol.

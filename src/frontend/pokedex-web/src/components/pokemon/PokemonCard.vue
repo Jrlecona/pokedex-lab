@@ -32,7 +32,9 @@ function handleImageError(): void {
       <p class="pokemon-card__number">#{{ pokemon.id.toString().padStart(3, '0') }}</p>
       <h2>{{ pokemon.displayName }}</h2>
     </RouterLink>
-    <FavoriteButton :pokemon="pokemon" />
+    <div class="pokemon-card__favorite">
+      <FavoriteButton :pokemon="pokemon" variant="icon" />
+    </div>
   </article>
 </template>
 
@@ -72,9 +74,15 @@ function handleImageError(): void {
 .pokemon-card__link {
   position: relative;
   display: block;
-  padding: var(--space-2);
+  padding: calc(var(--space-8) + var(--space-4)) var(--space-2) var(--space-2);
   color: inherit;
   text-decoration: none;
+}
+
+.pokemon-card__favorite {
+  position: absolute;
+  z-index: 2;
+  inset: var(--space-3) var(--space-3) auto auto;
 }
 
 .pokemon-card__link:hover h2 {

@@ -62,7 +62,10 @@ The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 - The application shell initializes the store once; failed initialization can be retried without blocking other features.
 - The backend SQLite database is authoritative. localStorage is not a persistence source.
 - Add and remove actions conservatively update Pinia only after server confirmation.
-- `FavoriteButton` is shared by cards and details, and card buttons remain outside `RouterLink`.
+- `FavoriteButton` is shared by cards and details. Cards use its accessible icon-only variant,
+  while details retain the default text presentation.
+- Card navigation and favorite actions remain separate interactive controls. The top-right heart
+  button is never nested inside `RouterLink`.
 - `/favorites` renders snapshots without details requests and covers loading, empty, error/retry, count, and removal states.
 
 ## Containerized runtime
