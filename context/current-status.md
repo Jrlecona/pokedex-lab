@@ -6,7 +6,7 @@ Post-MVP accessibility and UI quality refinement. This is not a new numbered roa
 
 ## Active task
 
-- Task: Replace card favorite button with heart icon
+- Task: Replace card and details favorite buttons with heart icons
 - Branch: `feature/heart-favorite-button`
 - Status: Implemented and locally verified
 - Pull request: Pending
@@ -14,6 +14,7 @@ Post-MVP accessibility and UI quality refinement. This is not a new numbered roa
 ## Implementation
 
 - Pokémon cards render a compact top-right heart through the shared `FavoriteButton`.
+- The Pokémon details panel uses the same compact top-right heart presentation.
 - The icon-only card variant uses an inline SVG, dynamic accessible labels, `aria-pressed`, a
   visible focus treatment, and a 44 × 44 CSS pixel touch target.
 - Outlined and filled shapes distinguish non-favorite and favorite states without relying only on
@@ -22,7 +23,6 @@ Post-MVP accessibility and UI quality refinement. This is not a new numbered roa
 - Failed writes preserve the last server-confirmed state and announce a safe error through a
   screen-reader-only live alert.
 - Card navigation remains a separate `RouterLink`; the heart is never nested inside it.
-- The Pokémon details page retains the default favorite button with visible text.
 - Favorites persistence, API behavior, and Pinia synchronization are unchanged.
 
 ## Local verification

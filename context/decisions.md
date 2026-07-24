@@ -158,9 +158,8 @@ Stable, scoped jobs provide understandable pull-request quality gates and useful
 
 ### Decision
 
-Use an inline SVG heart for icon-only favorite controls on Pokémon cards, with dynamic accessible
-labels and `aria-pressed`. Keep the card action separate from its details link and retain the
-shared component's text presentation on the details page.
+Use an inline SVG heart for icon-only favorite controls on Pokémon cards and the details panel,
+with dynamic accessible labels and `aria-pressed`. Keep card actions separate from details links.
 
 ### Reason
 
