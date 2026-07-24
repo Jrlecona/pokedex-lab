@@ -54,6 +54,14 @@ describe('PokemonDetailsView', () => {
     expect(wrapper.text()).toContain('6 kg')
     expect(wrapper.text()).toContain('Hidden ability')
     expect(wrapper.get('a').attributes('href')).toBe('/')
+    expect(wrapper.get('.details__favorite .favorite-button').classes()).toContain(
+      'favorite-button--icon',
+    )
+    expect(wrapper.get('.details__favorite svg').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.get('[aria-label="Add Pikachu to favorites"]').attributes('aria-pressed')).toBe(
+      'false',
+    )
+    expect(wrapper.text()).not.toContain('Favorite')
   })
 
   it('renders not-found and generic retry states', async () => {
@@ -128,6 +136,9 @@ describe('PokemonDetailsView', () => {
     await wrapper.get('[aria-label="Add Pikachu to favorites"]').trigger('click')
     await flushPromises()
     expect(store.isFavorite(25)).toBe(true)
+    expect(
+      wrapper.get('[aria-label="Remove Pikachu from favorites"]').attributes('aria-pressed'),
+    ).toBe('true')
 
     await wrapper.get('[aria-label="Remove Pikachu from favorites"]').trigger('click')
     await flushPromises()

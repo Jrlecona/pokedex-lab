@@ -411,13 +411,18 @@ test('adds from a card without navigation and synchronizes with details removal'
   })
 
   await page.goto('/')
-  await page.getByRole('button', { name: 'Add Bulbasaur to favorites' }).click()
+  const addBulbasaur = page.getByRole('button', { name: 'Add Bulbasaur to favorites' })
+  await expect(addBulbasaur).toHaveAttribute('aria-pressed', 'false')
+  await addBulbasaur.click()
   await expect(page).toHaveURL('/?page=1')
-  await expect(
-    page.getByRole('button', { name: 'Remove Bulbasaur from favorites' }),
-  ).toBeVisible()
+  const removeBulbasaur = page.getByRole('button', {
+    name: 'Remove Bulbasaur from favorites',
+  })
+  await expect(removeBulbasaur).toBeVisible()
+  await expect(removeBulbasaur).toHaveAttribute('aria-pressed', 'true')
 
   await page.getByRole('link', { name: /Bulbasaur/ }).click()
+  await expect(page).toHaveURL('/pokemon/bulbasaur')
   await expect(
     page.getByRole('button', { name: 'Remove Bulbasaur from favorites' }),
   ).toBeVisible()
@@ -448,11 +453,18 @@ test('loads persisted favorites, adds from search, refreshes, and removes from f
 
   await page.goto('/?page=1&query=pika')
   await page.getByRole('button', { name: 'Add Pikachu to favorites' }).click()
+  await expect(page).toHaveURL('/?page=1&query=pika')
+  await expect(
+    page.getByRole('button', { name: 'Remove Pikachu from favorites' }),
+  ).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('link', { name: /Favorites/ }).click()
   await expect(page.getByRole('heading', { name: 'Favorite Pokémon' })).toBeVisible()
   await expect(page.getByText('2 favorites')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Bulbasaur' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Pikachu' })).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Remove Pikachu from favorites' }),
+  ).toHaveAttribute('aria-pressed', 'true')
 
   await page.reload()
   await expect(page.getByText('2 favorites')).toBeVisible()

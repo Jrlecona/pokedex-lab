@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
-import { mount, RouterLinkStub } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import PokemonAbilities from '@/components/pokemon/PokemonAbilities.vue'
 import PokemonCard from '@/components/pokemon/PokemonCard.vue'
 import PokemonGrid from '@/components/pokemon/PokemonGrid.vue'
@@ -16,6 +17,8 @@ const pokemon = {
 }
 
 describe('PokemonCard', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
   it('renders accessible list information and falls back after an image failure', async () => {
     const pinia = initializedPinia()
     const wrapper = mount(PokemonCard, {
@@ -30,9 +33,75 @@ describe('PokemonCard', () => {
     expect(image.attributes('loading')).toBe('lazy')
     expect(wrapper.getComponent(RouterLinkStub).props('to')).toBe('/pokemon/pikachu')
     expect(wrapper.get('.favorite-button').element.closest('a')).toBeNull()
+    expect(wrapper.get('.favorite-button').attributes('aria-label')).toBe(
+      'Add Pikachu to favorites',
+    )
+    expect(wrapper.get('.favorite-button').attributes('aria-pressed')).toBe('false')
+    expect(wrapper.get('.favorite-button').classes()).toContain('favorite-button--icon')
+    expect(wrapper.get('.pokemon-card__favorite')).toBeDefined()
+    expect(wrapper.text()).not.toContain('Favorite')
 
     await image.trigger('error')
     expect(image.attributes('src')).toContain('data:image/svg+xml')
+  })
+
+  it('keeps the heart action separate from card navigation and reflects store state', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            pokemonId: pokemon.id,
+            name: pokemon.name,
+            displayName: pokemon.displayName,
+            imageUrl: pokemon.imageUrl,
+            createdAtUtc: '2026-07-23T18:00:00Z',
+          }),
+          { status: 201 },
+        ),
+      ),
+    )
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', component: { template: '<p>Home</p>' } },
+        { path: '/pokemon/:nameOrId', component: { template: '<p>Details</p>' } },
+      ],
+    })
+    await router.push('/')
+    await router.isReady()
+    const pinia = initializedPinia()
+    const wrapper = mount(PokemonCard, {
+      props: { pokemon },
+      global: { plugins: [pinia, router] },
+    })
+
+    const heart = wrapper.get('[aria-label="Add Pikachu to favorites"]')
+    expect(heart.element.closest('a')).toBeNull()
+    await heart.trigger('click')
+    await flushPromises()
+
+    expect(router.currentRoute.value.fullPath).toBe('/')
+    expect(wrapper.get('button').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('button').attributes('aria-label')).toBe(
+      'Remove Pikachu from favorites',
+    )
+
+    await wrapper.get('.pokemon-card__link').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/pokemon/pikachu')
+  })
+
+  it('disables a pending card heart', () => {
+    const pinia = initializedPinia()
+    useFavoritesStore().pendingPokemonIds = new Set([pokemon.id])
+    const wrapper = mount(PokemonCard, {
+      props: { pokemon },
+      global: { plugins: [pinia], stubs: { RouterLink: RouterLinkStub } },
+    })
+
+    expect(wrapper.get('button').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('button').classes()).toContain('favorite-button--pending')
   })
 })
 

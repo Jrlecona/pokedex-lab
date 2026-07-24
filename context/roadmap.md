@@ -108,7 +108,7 @@
 - Isolated migration and deterministic container smoke checks
 - Minimal permissions, bounded timeouts, artifacts, and unconditional cleanup
 
-**Status:** In progress — locally verified; GitHub-hosted pull-request run pending
+**Status:** Completed
 
 ---
 

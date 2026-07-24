@@ -51,6 +51,9 @@ watch(
     </div>
 
     <article v-else-if="details.pokemon.value" class="details">
+      <div class="details__favorite">
+        <FavoriteButton :pokemon="details.pokemon.value" variant="icon" />
+      </div>
       <header class="details__summary">
         <img
           class="details__image"
@@ -69,7 +72,6 @@ watch(
             #{{ details.pokemon.value.id.toString().padStart(3, '0') }}
           </p>
           <h1>{{ details.pokemon.value.displayName }}</h1>
-          <FavoriteButton :pokemon="details.pokemon.value" />
           <div class="types" aria-label="Pokémon types">
             <PokemonTypeBadge
               v-for="type in details.pokemon.value.types"
@@ -122,6 +124,16 @@ watch(
     inset 0 0 1.4rem rgb(23 37 30 / 10%);
 }
 
+.details {
+  position: relative;
+}
+
+.details__favorite {
+  position: absolute;
+  z-index: 2;
+  inset: var(--space-6) var(--space-6) auto auto;
+}
+
 .details-loading {
   min-height: 20rem;
   background:
@@ -135,6 +147,7 @@ watch(
   grid-template-columns: minmax(14rem, 1fr) minmax(14rem, 1fr);
   align-items: center;
   gap: var(--space-8);
+  padding-top: calc(var(--space-8) + var(--space-4));
 }
 
 .details__image {
@@ -173,7 +186,7 @@ watch(
 
 .measurements {
   display: flex;
-  gap: var(--space-8);
+  gap: var(--space-4);
   margin-block: var(--space-6) 0;
 }
 
@@ -219,6 +232,10 @@ watch(
 }
 
 @media (max-width: 42rem) {
+  .details__favorite {
+    inset: var(--space-4) var(--space-4) auto auto;
+  }
+
   .details__summary,
   .details__sections {
     grid-template-columns: 1fr;

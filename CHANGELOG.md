@@ -49,6 +49,7 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 ### Changed
 
 - Favorites are now ordered by ascending Pokémon number in the API and frontend.
+- Replaced card and details favorite actions with accessible top-right heart controls.
 - Health checks and structured request logging now form part of the backend platform baseline.
 - The Vue interface now uses a responsive, accessible handheld Pokédex-inspired visual design.
 - The Pokedex Lab wordmark now uses an original Pokémon-inspired CSS treatment without external font assets.
