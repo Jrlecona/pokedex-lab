@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import FavoriteButton from '@/components/favorites/FavoriteButton.vue'
 import type { PokemonListItem } from '@/models/pokemon'
 
 const props = defineProps<{
@@ -31,6 +32,7 @@ function handleImageError(): void {
       <p class="pokemon-card__number">#{{ pokemon.id.toString().padStart(3, '0') }}</p>
       <h2>{{ pokemon.displayName }}</h2>
     </RouterLink>
+    <FavoriteButton :pokemon="pokemon" />
   </article>
 </template>
 

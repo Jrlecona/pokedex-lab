@@ -6,6 +6,8 @@ The repository is organized by application layer, test type, project context, an
 .
 ├── .github/
 │   └── pull_request_template.md
+├── .config/
+│   └── dotnet-tools.json
 ├── context/
 │   ├── architecture.md
 │   ├── current-status.md
@@ -25,10 +27,15 @@ The repository is organized by application layer, test type, project context, an
 │   │   │   ├── Controllers/
 │   │   │   └── ErrorHandling/
 │   │   ├── Pokedex.Application/
+│   │   │   ├── Favorites/
 │   │   │   └── Pokemon/
 │   │   ├── Pokedex.Domain/
 │   │   └── Pokedex.Infrastructure/
 │   │       ├── Configuration/
+│   │       ├── Persistence/
+│   │       │   ├── Configurations/
+│   │       │   ├── Entities/
+│   │       │   └── Migrations/
 │   │       └── PokeApi/
 │   └── frontend/
 │       └── pokedex-web/
@@ -39,9 +46,11 @@ The repository is organized by application layer, test type, project context, an
 │               ├── api/
 │               ├── composables/
 │               ├── components/common/
+│               ├── components/favorites/
 │               ├── components/pokemon/
 │               ├── models/
 │               ├── router/
+│               ├── stores/
 │               └── views/
 ├── tests/
 │   └── backend/
@@ -74,6 +83,8 @@ The repository is organized by application layer, test type, project context, an
 - `Pokedex.Infrastructure/Configuration` contains typed external-service configuration without client implementations.
 - `Pokedex.Application/Pokemon` contains the list use case, stable contracts, and mapping.
 - `Pokedex.Infrastructure/PokeApi` contains the typed client and private external response models.
+- `Pokedex.Application/Favorites` contains favorite contracts, validation, service behavior, and the focused persistence boundary.
+- `Pokedex.Infrastructure/Persistence` contains the DbContext, SQLite store, entity configuration, and migrations.
 
 ## Tests
 
@@ -87,8 +98,10 @@ The repository is organized by application layer, test type, project context, an
 - `pokedex-web` is the Vue 3, TypeScript, and Vite application.
 - `components/common` contains reusable application-level components.
 - `components/pokemon` contains presentational Pokémon list components.
+- `components/favorites` contains the shared favorite action.
 - `api` and `models` define the backend HTTP boundary and TypeScript contracts.
 - `composables` owns view-facing request state and cancellation.
+- `stores` contains Pinia state shared across routes.
 - `router` defines the Home and Not Found routes.
 - `views` contains route-level views.
 - `assets/styles` contains global design tokens and base styles.
@@ -104,4 +117,4 @@ The repository is organized by application layer, test type, project context, an
 - `frontend-architecture.md` records the implemented frontend foundation and its constraints.
 - `decisions.md` records accepted and rejected architectural decisions.
 
-The list, details, and search slices share the existing feature directories. Search adds a focused input component and debounce composable without introducing another architectural layer.
+Favorites add focused Application and Infrastructure persistence directories plus a frontend store, component, and view. EF Core remains isolated from Domain and frontend code.

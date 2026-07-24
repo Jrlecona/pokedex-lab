@@ -2,7 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { createPinia, setActivePinia } from 'pinia'
 import PokemonDetailsView from '@/views/PokemonDetailsView.vue'
+import { useFavoritesStore } from '@/stores/favoritesStore'
 
 const detailsResponse = {
   id: 25,
@@ -102,6 +104,35 @@ describe('PokemonDetailsView', () => {
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     )
   })
+
+  it('adds and removes a favorite through synchronized Pinia state', async () => {
+    const favoriteResponse = {
+      pokemonId: 25,
+      name: 'pikachu',
+      displayName: 'Pikachu',
+      imageUrl: 'https://images.test/25.png',
+      createdAtUtc: '2026-07-23T18:00:00Z',
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify(detailsResponse), { status: 200 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify(favoriteResponse), { status: 201 }))
+        .mockResolvedValueOnce(new Response(null, { status: 204 })),
+    )
+    const { wrapper } = await mountDetails('/pokemon/pikachu')
+    await flushPromises()
+    const store = useFavoritesStore()
+
+    await wrapper.get('[aria-label="Add Pikachu to favorites"]').trigger('click')
+    await flushPromises()
+    expect(store.isFavorite(25)).toBe(true)
+
+    await wrapper.get('[aria-label="Remove Pikachu from favorites"]').trigger('click')
+    await flushPromises()
+    expect(store.isFavorite(25)).toBe(false)
+  })
 })
 
 async function mountDetails(path: string) {
@@ -114,6 +145,9 @@ async function mountDetails(path: string) {
   })
   await router.push(path)
   await router.isReady()
-  const wrapper = mount(PokemonDetailsView, { global: { plugins: [router] } })
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useFavoritesStore().initialized = true
+  const wrapper = mount(PokemonDetailsView, { global: { plugins: [router, pinia] } })
   return { wrapper, router }
 }

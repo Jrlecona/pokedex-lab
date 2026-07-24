@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import AppErrorState from '@/components/common/AppErrorState.vue'
+import FavoriteButton from '@/components/favorites/FavoriteButton.vue'
 import PokemonAbilities from '@/components/pokemon/PokemonAbilities.vue'
 import PokemonStats from '@/components/pokemon/PokemonStats.vue'
 import PokemonTypeBadge from '@/components/pokemon/PokemonTypeBadge.vue'
@@ -68,6 +69,7 @@ watch(
             #{{ details.pokemon.value.id.toString().padStart(3, '0') }}
           </p>
           <h1>{{ details.pokemon.value.displayName }}</h1>
+          <FavoriteButton :pokemon="details.pokemon.value" />
           <div class="types" aria-label="Pokémon types">
             <PokemonTypeBadge
               v-for="type in details.pokemon.value.types"

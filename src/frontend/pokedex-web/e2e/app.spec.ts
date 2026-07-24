@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await mockFavorites(page)
+})
+
 const bulbasaur = {
   id: 1,
   name: 'bulbasaur',
@@ -58,6 +62,66 @@ async function mockList(page: import('@playwright/test').Page) {
       }),
     })
   })
+}
+
+async function mockFavorites(
+  page: import('@playwright/test').Page,
+  initialFavorites: typeof favoriteFixture[] = [],
+) {
+  const favorites = [...initialFavorites]
+  const handleFavorites = async (route: import('@playwright/test').Route) => {
+    const request = route.request()
+    const url = new URL(request.url())
+    const id = Number(url.pathname.split('/').at(-1))
+
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON() as {
+        pokemonId: number
+        name: string
+        displayName: string
+        imageUrl: string
+      }
+      const existing = favorites.find((favorite) => favorite.pokemonId === body.pokemonId)
+      const saved = existing ?? {
+        ...body,
+        createdAtUtc: '2026-07-23T18:00:00Z',
+      }
+      if (!existing) favorites.unshift(saved)
+      await route.fulfill({
+        status: existing ? 200 : 201,
+        contentType: 'application/json',
+        body: JSON.stringify(saved),
+      })
+      return
+    }
+
+    if (request.method() === 'DELETE') {
+      const index = favorites.findIndex((favorite) => favorite.pokemonId === id)
+      if (index >= 0) favorites.splice(index, 1)
+      await route.fulfill({ status: 204 })
+      return
+    }
+
+    const favorite = Number.isFinite(id)
+      ? favorites.find((candidate) => candidate.pokemonId === id)
+      : undefined
+    await route.fulfill({
+      status: favorite === undefined && Number.isFinite(id) ? 404 : 200,
+      contentType: 'application/json',
+      body: JSON.stringify(Number.isFinite(id) ? favorite : favorites),
+    })
+  }
+  await page.route('**/api/favorites', handleFavorites)
+  await page.route('**/api/favorites/*', handleFavorites)
+  return favorites
+}
+
+const favoriteFixture = {
+  pokemonId: 1,
+  name: 'bulbasaur',
+  displayName: 'Bulbasaur',
+  imageUrl: bulbasaur.imageUrl,
+  createdAtUtc: '2026-07-23T17:00:00Z',
 }
 
 test('browses paginated Pokémon and preserves browser history', async ({ page }) => {
@@ -327,3 +391,145 @@ test('retries failed searches and opens details from search results', async ({ p
   await expect(page).toHaveURL('/pokemon/pikachu')
   await expect(page.getByRole('heading', { name: 'Pikachu', level: 1 })).toBeVisible()
 })
+
+test('adds from a card without navigation and synchronizes with details removal', async ({
+  page,
+}) => {
+  await mockList(page)
+  await page.route('**/api/pokemon/bulbasaur', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ...pikachuDetails,
+        id: 1,
+        name: 'bulbasaur',
+        displayName: 'Bulbasaur',
+        imageUrl: bulbasaur.imageUrl,
+      }),
+    })
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Add Bulbasaur to favorites' }).click()
+  await expect(page).toHaveURL('/?page=1')
+  await expect(
+    page.getByRole('button', { name: 'Remove Bulbasaur from favorites' }),
+  ).toBeVisible()
+
+  await page.getByRole('link', { name: /Bulbasaur/ }).click()
+  await expect(
+    page.getByRole('button', { name: 'Remove Bulbasaur from favorites' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Remove Bulbasaur from favorites' }).click()
+  await expect(page.getByRole('button', { name: 'Add Bulbasaur to favorites' })).toBeVisible()
+})
+
+test('loads persisted favorites, adds from search, refreshes, and removes from favorites', async ({
+  page,
+}) => {
+  await page.unroute('**/api/favorites')
+  await page.unroute('**/api/favorites/*')
+  await mockFavorites(page, [favoriteFixture])
+  await mockList(page)
+  await page.route('**/api/pokemon/search?**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        page: 1,
+        pageSize: 20,
+        totalCount: 1,
+        totalPages: 1,
+        items: [pikachu],
+      }),
+    })
+  })
+
+  await page.goto('/?page=1&query=pika')
+  await page.getByRole('button', { name: 'Add Pikachu to favorites' }).click()
+  await page.getByRole('link', { name: /Favorites/ }).click()
+  await expect(page.getByRole('heading', { name: 'Favorite Pokémon' })).toBeVisible()
+  await expect(page.getByText('2 favorites')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bulbasaur' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pikachu' })).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByText('2 favorites')).toBeVisible()
+  await page.getByRole('button', { name: 'Remove Pikachu from favorites' }).click()
+  await expect(page.getByText('1 favorite')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pikachu' })).toBeHidden()
+})
+
+/* eslint-disable playwright/no-conditional-in-test -- route branching models deterministic API states */
+test('recovers favorites loading and preserves confirmed state after write failures', async ({
+  page,
+}) => {
+  await page.unroute('**/api/favorites')
+  await page.unroute('**/api/favorites/*')
+  await mockList(page)
+  let getAttempts = 0
+  let postAttempts = 0
+  const handleFavoriteFailure = async (route: import('@playwright/test').Route) => {
+    const method = route.request().method()
+    if (method === 'GET' && getAttempts++ === 0) {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ title: 'Favorites unavailable.' }),
+      })
+      return
+    }
+    if (method === 'POST' && postAttempts++ === 0) {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ title: 'Write failed.' }),
+      })
+      return
+    }
+    if (method === 'DELETE') {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/problem+json',
+        body: JSON.stringify({ title: 'Delete failed.' }),
+      })
+      return
+    }
+
+    await route.fulfill({
+      status: method === 'POST' ? 201 : 200,
+      contentType: 'application/json',
+      body: JSON.stringify(
+        method === 'POST'
+          ? { ...favoriteFixture, pokemonId: 1 }
+          : [],
+      ),
+    })
+  }
+  await page.route('**/api/favorites', handleFavoriteFailure)
+  await page.route('**/api/favorites/*', handleFavoriteFailure)
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Bulbasaur' })).toBeVisible()
+  await page.getByRole('button', { name: 'Retry favorites' }).click()
+  await expect(page.getByRole('button', { name: 'Add Bulbasaur to favorites' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Add Bulbasaur to favorites' }).click()
+  await expect(page.getByRole('alert')).toContainText('Unable to update')
+  await expect(page.getByRole('button', { name: 'Add Bulbasaur to favorites' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
+
+  await page.getByRole('button', { name: 'Add Bulbasaur to favorites' }).click()
+  await expect(
+    page.getByRole('button', { name: 'Remove Bulbasaur from favorites' }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Remove Bulbasaur from favorites' }).click()
+  await expect(page.getByRole('alert')).toContainText('Unable to update')
+  await expect(
+    page.getByRole('button', { name: 'Remove Bulbasaur from favorites' }),
+  ).toHaveAttribute('aria-pressed', 'true')
+})
+/* eslint-enable playwright/no-conditional-in-test */

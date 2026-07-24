@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Pokedex.Application.Favorites;
 using Pokedex.Application.Pokemon;
 
 namespace Pokedex.Api.ErrorHandling;
@@ -36,6 +37,11 @@ internal sealed class GlobalExceptionHandler : IExceptionHandler
 
         var (status, type, title, detail) = exception switch
         {
+            InvalidFavoritePokemonException => (
+                StatusCodes.Status400BadRequest,
+                "https://pokedex-lab.example/problems/invalid-favorite-pokemon",
+                "Invalid favorite Pokémon.",
+                "Use a positive Pokémon ID, canonical name, display name, and absolute HTTP or HTTPS image URL."),
             InvalidPokemonSearchQueryException => (
                 StatusCodes.Status400BadRequest,
                 "https://pokedex-lab.example/problems/invalid-pokemon-search-query",

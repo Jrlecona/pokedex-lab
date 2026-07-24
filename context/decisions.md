@@ -109,3 +109,17 @@ Search text and pagination are encoded in Home route query parameters. A depende
 ### Reason
 
 PokéAPI has no native partial-name search. A cached resource index avoids per-result detail calls, keeps matching deterministic, preserves shareable browser state, and adds no database or search-engine dependency.
+
+---
+
+## ADR-009
+
+### Decision
+
+Use EF Core with SQLite for one shared local favorites collection. Store only a lightweight Pokémon snapshot, enforce a unique Pokémon ID, and apply explicit tracked migrations instead of `EnsureCreated`.
+
+Use Pinia for cross-route state, with the backend database as the source of truth and conservative server-confirmed updates.
+
+### Reason
+
+Favorites must survive frontend and backend restarts without adding authentication or production database infrastructure. SQLite provides relational constraints and migrations, while Pinia synchronizes confirmed state without treating localStorage as authoritative.

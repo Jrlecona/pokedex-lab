@@ -32,9 +32,15 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 - Cached lightweight PokéAPI resource index for local search without detail-request fan-out.
 - Debounced Vue search with URL-synchronized query and pagination state.
 - Deterministic backend, component, composable, and browser coverage for the search vertical slice.
+- SQLite-backed favorite persistence with an initial EF Core migration.
+- Shared Favorites API with idempotent add and delete behavior.
+- Pinia favorites state synchronized across list, search, details, and Favorites routes.
+- Accessible favorite controls and a persisted Favorites page.
+- Relational, integration, store, component, and browser coverage for favorites.
 
 ### Changed
 
+- Favorites are now ordered by ascending Pokémon number in the API and frontend.
 - Health checks and structured request logging now form part of the backend platform baseline.
 - The Vue interface now uses a responsive, accessible handheld Pokédex-inspired visual design.
 - The Pokedex Lab wordmark now uses an original Pokémon-inspired CSS treatment without external font assets.

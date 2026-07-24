@@ -56,8 +56,17 @@ The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 - Search results are server state in the composable. Pinia is not used for them.
 - Search loading, result-count, no-results, error/retry, and clear states reuse the established accessible UI patterns.
 
+## Persisted favorites
+
+- `useFavoritesStore` owns cross-route favorite snapshots and pending operations.
+- The application shell initializes the store once; failed initialization can be retried without blocking other features.
+- The backend SQLite database is authoritative. localStorage is not a persistence source.
+- Add and remove actions conservatively update Pinia only after server confirmation.
+- `FavoriteButton` is shared by cards and details, and card buttons remain outside `RouterLink`.
+- `/favorites` renders snapshots without details requests and covers loading, empty, error/retry, count, and removal states.
+
 ## Testing
 
 - Vitest and Vue Test Utils cover components and route views without live services.
-- Playwright covers list, details, search, route restoration, failure recovery, and not-found flows in Chromium.
+- Playwright covers list, details, search, favorites, persistence reload, route restoration, failure recovery, and not-found flows in Chromium.
 - Browser-level `/api/pokemon` requests are intercepted so end-to-end tests require neither the backend nor PokéAPI.

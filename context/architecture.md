@@ -6,10 +6,8 @@ Vue
  │ HTTP
  ▼
 ASP.NET Core API
- │
- │ Typed HttpClient
- ▼
-PokéAPI
+ ├── Typed HttpClient ──▶ PokéAPI
+ └── EF Core ──────────▶ SQLite
 ```
 
 The Vue application communicates only with the ASP.NET Core API. It does not call PokéAPI directly. The backend owns external API integration and does not expose PokéAPI models through its public API.
@@ -56,3 +54,14 @@ Exception handling is registered before request logging and endpoint middleware 
 - A complete search index is cached in process for 24 hours under `pokeapi:pokemon:search-index`. A shared load lock avoids duplicate cold loads; failed or partial indexes are never cached.
 - The Home route query owns both normalized search text and one-based page state. A 300 ms local debounce updates that route; new or cleared searches reset page 1 and pagination preserves the query.
 - `usePokemonList` selects list or search requests and continues to own loading, retry, cancellation, and stale-response protection. Search results remain request-scoped server state and do not use Pinia.
+
+## Persisted favorites vertical slice
+
+- `FavoritesController` delegates to `IFavoritePokemonService`; controllers never access EF Core.
+- Application owns contracts, structural validation, server timestamps, idempotent behavior, and the focused `IFavoritePokemonStore` boundary.
+- Infrastructure owns `PokedexDbContext`, SQLite registration, entity configuration, migrations, and async persistence.
+- SQLite stores one lightweight snapshot per unique Pokémon ID. Full details and raw PokéAPI data are not persisted.
+- Explicit migrations initialize the database; `EnsureCreated` and automatic startup migration are not used.
+- SQLite is authoritative. Pinia synchronizes server-confirmed state across list, search, details, and Favorites views without localStorage.
+- Favorite controls use conservative updates and remain separate from card navigation.
+- Without authentication, the application instance has one shared local collection.

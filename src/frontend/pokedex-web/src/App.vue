@@ -1,5 +1,13 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
+import { useFavoritesStore } from '@/stores/favoritesStore'
+
+const favorites = useFavoritesStore()
+
+onMounted(() => {
+  void favorites.loadFavorites().catch(() => undefined)
+})
 </script>
 
 <template>
@@ -22,6 +30,10 @@ import { RouterLink, RouterView } from 'vue-router'
           <RouterLink to="/">
             <span aria-hidden="true">◉</span>
             Pokémon
+          </RouterLink>
+          <RouterLink to="/favorites">
+            <span aria-hidden="true">♥</span>
+            Favorites
           </RouterLink>
         </nav>
       </div>
@@ -145,6 +157,11 @@ nav a {
   color: #4d101c;
   font-weight: 800;
   text-decoration: none;
+}
+
+nav {
+  display: flex;
+  gap: var(--space-2);
 }
 
 nav a.router-link-active {

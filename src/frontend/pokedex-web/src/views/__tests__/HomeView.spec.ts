@@ -2,8 +2,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { createPinia, setActivePinia } from 'pinia'
 import PokemonSearch from '@/components/pokemon/PokemonSearch.vue'
 import HomeView from '@/views/HomeView.vue'
+import { useFavoritesStore } from '@/stores/favoritesStore'
 
 const successfulPage = {
   page: 1,
@@ -142,8 +144,11 @@ async function mountHome(path: string) {
   })
   await router.push(path)
   await router.isReady()
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useFavoritesStore().initialized = true
   const wrapper = mount(HomeView, {
-    global: { plugins: [router] },
+    global: { plugins: [router, pinia] },
   })
   return { wrapper, router }
 }
