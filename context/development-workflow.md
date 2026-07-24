@@ -79,6 +79,7 @@ Branch names must be lowercase, hyphen-separated, and use an approved prefix:
 - Keep the implementation limited to the approved scope.
 - Preserve established architecture boundaries.
 - Do not modify unrelated files.
+- Use a matching repository skill under `skills/` when it provides a relevant workflow.
 - Add or update tests when behavior changes.
 - Review `CHANGELOG.md` and `context/current-status.md` for every implementation pull request.
 - Update other context, architecture, roadmap, ADR, and README documentation when relevant.
@@ -86,6 +87,9 @@ Branch names must be lowercase, hyphen-separated, and use an approved prefix:
 ## Verification
 
 Run the commands that apply to the changed areas.
+
+Use `skills/pokedex-verify-change/SKILL.md` to select the complete verification matrix for mixed,
+persistence, Docker, CI, or documentation changes.
 
 ### Backend
 

@@ -32,6 +32,10 @@ The repository is organized by application layer, test type, project context, an
 ├── scripts/
 │   └── ci/
 │       └── docker-smoke-test.sh
+├── skills/
+│   ├── pokedex-add-vertical-slice/
+│   ├── pokedex-debug-local-runtime/
+│   └── pokedex-verify-change/
 ├── src/
 │   ├── backend/
 │   │   ├── Pokedex.Api/
@@ -92,6 +96,8 @@ The repository is organized by application layer, test type, project context, an
 - `compose.yaml` orchestrates the backend, frontend, explicit migration command, and persistent SQLite volume.
 - `.github/workflows/ci.yml` validates backend, frontend, browser, and Docker behavior on GitHub-hosted Linux runners.
 - `scripts/ci/docker-smoke-test.sh` provides bounded, deterministic container readiness and smoke checks for CI and local use.
+- `skills/` contains concise, version-controlled workflows for scoped verification, safe local
+  runtime diagnosis, and full-stack vertical-slice implementation.
 
 ## Backend
 
@@ -144,3 +150,7 @@ The repository is organized by application layer, test type, project context, an
 Favorites add focused Application and Infrastructure persistence directories plus a frontend store, component, and view. EF Core remains isolated from Domain and frontend code.
 
 Docker support adds only build, runtime-server, orchestration, and documentation files. Runtime containers do not include source trees, SDK tooling, frontend build tooling, or database files.
+
+Repository skills use the Agent Skills folder format: each skill has a required `SKILL.md` and
+optional `agents/openai.yaml` interface metadata. They complement `AGENTS.md` without overriding
+repository or user instructions.

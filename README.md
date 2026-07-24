@@ -32,6 +32,7 @@ tests/backend/    Backend automated tests
 tests/frontend/   Frontend and end-to-end tests
 docs/             Architecture and development documentation
 context/          Project context for developers and agents
+skills/           Reusable project-specific agent workflows
 ```
 
 The frontend and backend foundations and the Pokémon list, details, search, and persisted favorites vertical slices are present. The `context/` directory contains the current project overview, status, roadmap, architecture, integration notes, and architectural decisions.

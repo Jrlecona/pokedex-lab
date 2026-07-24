@@ -8,6 +8,8 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 
 ### Added
 
+- Repository-local agent skills for scoped verification, safe runtime debugging, and full-stack
+  vertical-slice delivery.
 - Initial repository structure.
 - .NET SDK and Node.js version configuration.
 - Shared repository formatting and build settings.
@@ -48,6 +50,8 @@ The format is based on Keep a Changelog, and the project follows Semantic Versio
 
 ### Changed
 
+- Expanded and consolidated agent guidance for the current .NET, Vue, EF Core, Docker, and CI
+  architecture.
 - Favorites are now ordered by ascending Pokémon number in the API and frontend.
 - Replaced card and details favorite actions with accessible top-right heart controls.
 - Health checks and structured request logging now form part of the backend platform baseline.
