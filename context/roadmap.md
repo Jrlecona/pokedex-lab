@@ -87,10 +87,18 @@
 
 ## Phase 9: Docker
 
-**Status:** Next
+- Multi-stage .NET 10 backend image with non-root ASP.NET Core runtime
+- Multi-stage Node 24 and Nginx frontend image with non-root static runtime
+- Nginx SPA fallback and internal backend proxy
+- Compose health-aware orchestration and documented local ports
+- Explicit EF Core migration command
+- Persistent SQLite named volume
+- Health, routing, runtime-user, and persistence verification
+
+**Status:** Completed
 
 ---
 
 ## Phase 10: GitHub Actions
 
-**Status:** Pending
+**Status:** Next

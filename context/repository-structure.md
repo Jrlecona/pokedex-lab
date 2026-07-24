@@ -4,6 +4,7 @@ The repository is organized by application layer, test type, project context, an
 
 ```text
 .
+├── .dockerignore
 ├── .github/
 │   └── pull_request_template.md
 ├── .config/
@@ -21,11 +22,16 @@ The repository is organized by application layer, test type, project context, an
 │       ├── pokemon-details.md
 │       ├── pokemon-list.md
 │       └── pokemon-search.md
+├── docs/
+│   └── adr/
+│       ├── 0004-use-sqlite-for-favorites.md
+│       └── 0005-containerize-local-environment.md
 ├── src/
 │   ├── backend/
 │   │   ├── Pokedex.Api/
 │   │   │   ├── Controllers/
-│   │   │   └── ErrorHandling/
+│   │   │   ├── ErrorHandling/
+│   │   │   └── Dockerfile
 │   │   ├── Pokedex.Application/
 │   │   │   ├── Favorites/
 │   │   │   └── Pokemon/
@@ -39,7 +45,10 @@ The repository is organized by application layer, test type, project context, an
 │   │       └── PokeApi/
 │   └── frontend/
 │       └── pokedex-web/
+│           ├── .dockerignore
+│           ├── Dockerfile
 │           ├── e2e/
+│           ├── nginx.conf
 │           ├── public/
 │           └── src/
 │               ├── assets/styles/
@@ -58,6 +67,7 @@ The repository is organized by application layer, test type, project context, an
 │       └── Pokedex.UnitTests/
 ├── AGENTS.md
 ├── CHANGELOG.md
+├── compose.yaml
 ├── Directory.Build.props
 ├── global.json
 ├── Pokedex.slnx
@@ -72,6 +82,8 @@ The repository is organized by application layer, test type, project context, an
 - `global.json` selects the .NET SDK.
 - `Directory.Build.props` provides shared .NET project settings.
 - `Pokedex.slnx` contains the backend and test projects.
+- `.dockerignore` excludes repository, build, test, secret, and database artifacts from root-context image builds.
+- `compose.yaml` orchestrates the backend, frontend, explicit migration command, and persistent SQLite volume.
 
 ## Backend
 
@@ -85,6 +97,7 @@ The repository is organized by application layer, test type, project context, an
 - `Pokedex.Infrastructure/PokeApi` contains the typed client and private external response models.
 - `Pokedex.Application/Favorites` contains favorite contracts, validation, service behavior, and the focused persistence boundary.
 - `Pokedex.Infrastructure/Persistence` contains the DbContext, SQLite store, entity configuration, and migrations.
+- `Pokedex.Api/Dockerfile` builds and publishes the backend with the .NET 10 SDK, then runs only published output in the ASP.NET Core runtime image.
 
 ## Tests
 
@@ -105,6 +118,9 @@ The repository is organized by application layer, test type, project context, an
 - `router` defines the Home and Not Found routes.
 - `views` contains route-level views.
 - `assets/styles` contains global design tokens and base styles.
+- `Dockerfile` compiles Vue with Node 24 and copies only `dist` into the Nginx runtime image.
+- `nginx.conf` serves the SPA, provides frontend health, and proxies relative backend paths over the Compose network.
+- The frontend `.dockerignore` keeps dependencies, build output, test artifacts, logs, and environment files out of its build context.
 
 ## Context
 
@@ -118,3 +134,5 @@ The repository is organized by application layer, test type, project context, an
 - `decisions.md` records accepted and rejected architectural decisions.
 
 Favorites add focused Application and Infrastructure persistence directories plus a frontend store, component, and view. EF Core remains isolated from Domain and frontend code.
+
+Docker support adds only build, runtime-server, orchestration, and documentation files. Runtime containers do not include source trees, SDK tooling, frontend build tooling, or database files.

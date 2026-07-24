@@ -65,6 +65,16 @@ The Vue application foundation is implemented under `src/frontend/pokedex-web`.
 - `FavoriteButton` is shared by cards and details, and card buttons remain outside `RouterLink`.
 - `/favorites` renders snapshots without details requests and covers loading, empty, error/retry, count, and removal states.
 
+## Containerized runtime
+
+- Node 24 is used only in the Docker build stage to produce the Vue `dist` assets.
+- The production-style container serves those static assets with Nginx rather than a Vite or Node development server.
+- Browser requests remain relative to the frontend origin. Nginx proxies `/api`, `/health`, `/swagger`, and `/openapi` internally to `http://backend:8080`.
+- Nginx uses `try_files` SPA fallback for frontend routes such as `/pokemon/pikachu` and `/favorites`.
+- Backend and platform proxy locations are declared separately, so API failures and 404 responses never fall back to the Vue application.
+- `/frontend-health` verifies only Nginx and static-server availability.
+- Native development continues to use Vite and its existing HTTPS backend proxy.
+
 ## Testing
 
 - Vitest and Vue Test Utils cover components and route views without live services.

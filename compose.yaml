@@ -1,0 +1,59 @@
+name: pokedex-lab
+
+services:
+  backend:
+    image: pokedex-backend
+    build:
+      context: .
+      dockerfile: src/backend/Pokedex.Api/Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__PokedexDatabase: "Data Source=/app/data/pokedex.db"
+      PokeApi__BaseUrl: "https://pokeapi.co/api/v2/"
+      PokeApi__TimeoutSeconds: "10"
+    ports:
+      - "8080:8080"
+    volumes:
+      - pokedex-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+
+  backend-migrations:
+    image: pokedex-backend
+    build:
+      context: .
+      dockerfile: src/backend/Pokedex.Api/Dockerfile
+    profiles:
+      - tools
+    command: ["--migrate"]
+    environment:
+      ConnectionStrings__PokedexDatabase: "Data Source=/app/data/pokedex.db"
+      PokeApi__BaseUrl: "https://pokeapi.co/api/v2/"
+      PokeApi__TimeoutSeconds: "10"
+    volumes:
+      - pokedex-data:/app/data
+
+  frontend:
+    image: pokedex-frontend
+    build:
+      context: src/frontend/pokedex-web
+      dockerfile: Dockerfile
+    ports:
+      - "3000:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8080/frontend-health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 5
+
+volumes:
+  pokedex-data:

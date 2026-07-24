@@ -1,13 +1,17 @@
 # Architecture
 
 ```text
-Vue
- │
- │ HTTP
- ▼
-ASP.NET Core API
- ├── Typed HttpClient ──▶ PokéAPI
- └── EF Core ──────────▶ SQLite
+Native development:
+
+Vue/Vite ──HTTP──▶ ASP.NET Core API
+                       ├── Typed HttpClient ──▶ PokéAPI
+                       └── EF Core ──────────▶ SQLite
+
+Containerized development:
+
+Browser ──HTTP :3000──▶ Nginx :8080 ──HTTP──▶ ASP.NET Core API :8080
+                                                 ├── Typed HttpClient ──▶ PokéAPI
+                                                 └── EF Core ──────────▶ SQLite named volume
 ```
 
 The Vue application communicates only with the ASP.NET Core API. It does not call PokéAPI directly. The backend owns external API integration and does not expose PokéAPI models through its public API.
@@ -65,3 +69,18 @@ Exception handling is registered before request logging and endpoint middleware 
 - SQLite is authoritative. Pinia synchronizes server-confirmed state across list, search, details, and Favorites views without localStorage.
 - Favorite controls use conservative updates and remain separate from card navigation.
 - Without authentication, the application instance has one shared local collection.
+
+## Container topology
+
+- Multi-stage Docker builds keep the .NET SDK and Node.js toolchain out of runtime images.
+- The backend runtime uses the official ASP.NET Core .NET 10 image, listens on internal HTTP port `8080`, and runs as the image-provided non-root application user.
+- The frontend runtime uses Nginx on internal HTTP port `8080` and runs as the image-provided `nginx` user.
+- The browser accesses only the frontend origin on host port `3000`. Nginx serves compiled Vue assets and proxies relative `/api`, `/health`, `/swagger`, and `/openapi` requests to the backend service.
+- Vue Router history fallback applies only to frontend paths. API and platform paths never receive `index.html`.
+- Compose publishes backend host port `8080` for direct local API and Swagger debugging.
+- Backend configuration is supplied through Compose environment variables. Local Compose selects Development so Swagger and OpenAPI remain available; production deployments must use a non-Development environment.
+- SQLite uses `Data Source=/app/data/pokedex.db`, with `/app/data` backed by the `pokedex-data` named volume. Database, WAL, and SHM files remain outside container writable layers and the repository.
+- Migrations remain explicit. `docker compose run --rm backend-migrations` invokes the published API in a one-shot `--migrate` mode before normal startup. The application does not use `EnsureCreated` or migrate on each server start.
+- Backend health remains a lightweight HTTP check of `/health` and does not call PokéAPI. Frontend health checks use the Nginx-only `/frontend-health` endpoint.
+- Native `dotnet run` plus Vite development and the production-style Compose workflow are both supported.
+- Local containers use plain HTTP. TLS termination is intentionally outside this local orchestration scope.

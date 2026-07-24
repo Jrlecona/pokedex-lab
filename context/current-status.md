@@ -2,101 +2,85 @@
 
 ## Current phase
 
-Phase 8, Persisted Pokémon Favorites, is complete. Phase 9, Docker, is next.
+Phase 9, Docker and Local Container Orchestration, is complete. Phase 10, GitHub Actions, is next.
 
 ## Active task
 
-- Task: Implement persisted Pokémon favorites
-- Branch: `feature/persisted-favorites`
+- Task: Containerize Pokedex Lab
+- Branch: `feature/docker-local-environment`
 - Status: Implemented and verified
-- Pull request: Not created because GitHub CLI is unavailable; branch pushed for manual creation
+- Pull request: Pending
 
 ## Completed work
 
-- Repository and backend project foundations
-- Development-only OpenAPI and Swagger UI
-- Vue 3 frontend foundation
-- RFC 7807 Problem Details responses
-- Centralized `IExceptionHandler` implementation
-- Generic, traceable 500 responses without internal exception details
-- Lightweight process health check at `/health`
-- Strongly typed, startup-validated `PokeApi` configuration
-- Conservative camelCase System.Text.Json configuration
-- Limited built-in HTTP request logging
-- Integration coverage for health, API documentation, exception handling, and configuration validation
-- Typed PokéAPI list client isolated in Infrastructure
-- Public paginated `GET /api/pokemon` contract with validation
-- Deterministic identifier, display-name, and artwork URL mapping
-- 30-minute in-memory caching keyed by offset and limit
-- Safe 502 upstream failure and 504 timeout Problem Details
-- Native-fetch frontend API layer and cancellation-aware list composable
-- Responsive Pokémon cards, pagination, loading, empty, and error states
-- Route-query pagination with browser history support
-- Deterministic unit, integration, component, and Playwright coverage
-- Public `GET /api/pokemon/{nameOrId}` details endpoint
-- Case-insensitive name and positive numeric ID lookup validation
-- Stable details DTOs with explicit metric units, ordered types and abilities, and named stats
-- Controlled 400, 404, 502, and 504 Problem Details behavior
-- 24-hour in-memory details caching without negative caching
-- Route-driven Vue details page linked from Pokémon cards
-- Cancellation-safe details composable with distinct not-found and generic error states
-- Responsive, accessible details, abilities, and stats presentation
-- Responsive handheld Pokédex-inspired application shell and screen treatment
-- Original Pokémon-inspired CSS wordmark with no external font dependency
-- Restyled cards, controls, states, details panels, type badges, and mobile layout
-- Public paginated `GET /api/pokemon/search` contract
-- Partial canonical-name and exact positive numeric-ID matching
-- Exact, prefix, and contains ranking with stable ID ordering
-- Controlled lightweight PokéAPI index loading without per-result details requests
-- 24-hour complete-index caching with duplicate cold-load protection
-- Debounced, keyboard-accessible Vue search input
-- URL-synchronized search and pagination with refresh and history restoration
-- Search-specific result summary, no-results, clear, loading, and retry behavior
-- Unified list/search request state with cancellation and stale-response protection
-- EF Core 10 and SQLite favorite persistence isolated in Infrastructure
-- Initial `CreateFavorites` migration and pinned local EF CLI
-- Unique Pokémon ID constraint and lightweight persisted snapshots
-- Shared Favorites API with idempotent duplicate add and delete behavior
-- Server-owned UTC creation timestamps and safe Problem Details
-- Pinia favorites state initialized from the backend
-- Conservative cross-route favorite add, remove, toggle, pending, and retry behavior
-- Accessible favorite controls on list/search cards and details
-- `/favorites` route with loading, empty, error, count, grid, and removal states
-- Runtime database, WAL, and SHM ignore rules
+- Repository, backend, frontend, Pokémon list, details, search, and persisted favorites vertical slices
+- Multi-stage backend image using official .NET 10 SDK and ASP.NET Core runtime images
+- Release publish with only runtime output copied into the backend image
+- Backend execution as the official image-provided non-root `app` user
+- Lightweight HTTP backend health check against `/health`
+- Multi-stage frontend image using Node 24 for compilation and Nginx for static runtime hosting
+- Frontend execution as the official image-provided non-root `nginx` user
+- Vue Router SPA fallback with separate backend proxy locations
+- Relative `/api`, `/health`, `/swagger`, and `/openapi` proxying to the internal backend service
+- Compose orchestration on frontend host port `3000` and backend host port `8080`
+- Health-aware frontend dependency on the backend
+- Explicit one-shot published-application migration command
+- SQLite named volume mounted at `/app/data`
+- Verified favorites persistence across container recreation and backend image rebuild
+- Container topology ADR and Docker/native workflow documentation
+- Root and frontend Docker build-context exclusions
 
-## Verification
+## Container verification
 
-The persisted favorites vertical slice passed:
+- Docker Desktop 4.41.2 with Engine 28.1.1 and Compose 2.35.1
+- Docker engine architecture: `linux/arm64`
+- `docker compose config` and the tools-profile configuration validate
+- Backend and frontend images build successfully
+- Backend and frontend containers become healthy
+- Frontend root, query, details, favorites, and unknown SPA routes return HTML successfully
+- Backend health, Swagger, OpenAPI, Pokémon list, details, search, and favorites return successful responses
+- `/api` 404 responses remain Problem Details and never receive SPA fallback
+- Static JavaScript uses the correct content type
+- Backend container runs as UID/GID `1654`; frontend runs as UID/GID `101`
+- Backend runtime contains no SDK; frontend runtime contains no Node executable
+- Backend image size: 440 MB
+- Frontend image size: 92.2 MB
+- SQLite database, WAL, and SHM files remain in `pokedex-lab_pokedex-data`
 
-- `dotnet tool restore`
-- `dotnet ef --version` (`10.0.10`)
-- `dotnet ef database update`
+## Automated verification
+
 - `dotnet restore`
 - `dotnet build Pokedex.slnx`
 - `dotnet test Pokedex.slnx`
 - `dotnet format Pokedex.slnx --verify-no-changes`
-- `git diff --check`
+- `npm ci`
 - `npm run lint`
 - `npm run type-check`
 - `npm run test:unit`
 - `npm run build`
 - `npm run test:e2e`
-- Live migration/schema, health, documentation, Favorites API, duplicate/delete behavior, frontend proxy, and backend/frontend restart persistence checks
+- `docker version`
+- `docker compose version`
+- `docker compose config`
+- `docker compose build`
+- `docker compose run --rm backend-migrations`
+- `docker compose up -d`
+- `docker compose ps`
+- Deterministic HTTP smoke and SQLite persistence checks
+- `git diff --check`
 
-The backend suite contains 74 unit tests and 51 integration tests. The frontend contains 57 unit/component tests and 10 Playwright scenarios.
+The backend suite contains 74 unit tests and 52 integration tests. The frontend contains 58 unit/component tests and 10 Playwright scenarios.
 
 ## Remaining work
 
-- Create and review the persisted favorites pull request
-- Implement Docker support
+- Create and review the Docker pull request
+- Implement Phase 10 GitHub Actions after this pull request is merged
 - Expand resilience only when a later feature requires it
-- Add CI/CD
-- Add Docker support
-- Deploy the application
+- Define a cloud deployment target in a future phase
 
 ## Next recommended task
 
-After this pull request is reviewed and merged, begin Phase 9: Docker on a new dedicated branch.
+After this pull request is reviewed and merged, begin Phase 10: GitHub Actions on a new dedicated branch.
 
 ## Last updated
 

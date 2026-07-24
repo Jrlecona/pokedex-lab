@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.HttpLogging;
+using Microsoft.EntityFrameworkCore;
 using Pokedex.Api.ErrorHandling;
 using Pokedex.Application.Favorites;
 using Pokedex.Application.Pokemon;
 using Pokedex.Infrastructure;
+using Pokedex.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,6 +56,14 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
+
+if (args is ["--migrate"])
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<PokedexDbContext>();
+    await dbContext.Database.MigrateAsync();
+    return;
+}
 
 app.UseExceptionHandler();
 app.UseHttpLogging();

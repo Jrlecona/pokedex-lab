@@ -153,6 +153,85 @@ Favorites are one shared local collection because authentication is not implemen
 
 To reset development data, stop the API and remove its SQLite database plus matching WAL/SHM files, then reapply migrations. This permanently deletes local favorites, so back up the database first if its data matters.
 
+## Run with Docker
+
+Docker provides a production-style local environment while the native .NET and Vite workflows remain available.
+
+### Prerequisites
+
+- Docker Desktop or a compatible Docker Engine
+- Docker Compose v2
+
+Verify both:
+
+```shell
+docker version
+docker compose version
+```
+
+### Build and start
+
+Build the backend and frontend images:
+
+```shell
+docker compose build
+```
+
+Apply the tracked EF Core migrations to the named SQLite volume:
+
+```shell
+docker compose run --rm backend-migrations
+```
+
+Migrations are explicit: normal backend startup does not run migrations and never uses `EnsureCreated`.
+
+Start the services:
+
+```shell
+docker compose up -d
+docker compose ps
+```
+
+Local URLs:
+
+- Frontend: <http://localhost:3000>
+- Frontend health: <http://localhost:3000/frontend-health>
+- Backend: <http://localhost:8080>
+- Backend health: <http://localhost:8080/health>
+- Swagger UI: <http://localhost:8080/swagger>
+- OpenAPI: <http://localhost:8080/openapi/v1.json>
+
+The browser calls relative frontend-origin paths. Nginx proxies `/api`, `/health`, `/swagger`, and `/openapi` to the internal backend service; Vue never calls PokéAPI directly. Local Compose runs the backend in Development so Swagger is available. Production deployments should use a non-Development environment.
+
+### Logs, rebuild, and shutdown
+
+```shell
+docker compose logs -f
+docker compose logs -f backend
+docker compose up -d --build
+docker compose down
+```
+
+`docker compose down` removes containers and the Compose network but keeps favorites in the `pokedex-data` named volume. A later `docker compose up -d` or image rebuild reuses that data.
+
+To permanently reset containerized favorite data:
+
+```shell
+docker compose down --volumes
+docker compose run --rm backend-migrations
+docker compose up -d
+```
+
+Warning: `docker compose down --volumes` permanently deletes the SQLite favorites database in the named volume.
+
+### Troubleshooting
+
+- If the backend reports `no such table: FavoritePokemon`, stop the stack and run `docker compose run --rm backend-migrations`, then start it again.
+- If a service is not healthy, inspect `docker compose ps` and `docker compose logs <service>`.
+- If port `3000` or `8080` is occupied, stop the conflicting local process before starting Compose.
+- Direct Vue routes such as `/pokemon/pikachu` and `/favorites` are served through Nginx SPA fallback. Paths under `/api` never use that fallback.
+- Do not delete the named volume when normal container recreation or rebuild persistence is desired.
+
 ## Frontend development
 
 The frontend requires Node.js 24, as defined in `.nvmrc`.
