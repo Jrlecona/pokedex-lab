@@ -37,11 +37,20 @@ skills/           Reusable project-specific agent workflows
 
 The frontend and backend foundations and the Pokémon list, details, search, and persisted favorites vertical slices are present. The `context/` directory contains the current project overview, status, roadmap, architecture, integration notes, and architectural decisions.
 
-## Run the backend locally
+## Run locally without Docker
 
-Start the API with the HTTPS development profile:
+Install a .NET 10 SDK compatible with [global.json](global.json) and Node.js 24, as specified in [.nvmrc](.nvmrc). Start both terminals in the repository root.
+
+### Terminal 1 — API
+
+Trust the local HTTPS development certificate and apply the SQLite migrations before starting the API. Reapply migrations after pulling changes that add a migration.
 
 ```shell
+dotnet dev-certs https --trust
+dotnet tool restore
+dotnet ef database update \
+  --project src/backend/Pokedex.Infrastructure \
+  --startup-project src/backend/Pokedex.Api
 dotnet run --project src/backend/Pokedex.Api --launch-profile https
 ```
 
@@ -53,11 +62,23 @@ In the Development environment:
 
 Swagger UI and the OpenAPI document are not exposed in Production.
 
+### Terminal 2 — Vue
+
+If you use nvm, run `nvm use` from the repository root to select Node.js 24. Then install the locked dependencies and start Vite:
+
+```shell
+cd src/frontend/pokedex-web
+npm ci
+npm run dev
+```
+
+Open <http://localhost:5173> and keep both terminals running. Vite forwards `/api` and `/health` to <https://localhost:7191>. If Favorites reports a missing table, run the migration command above against the same SQLite database the API uses.
+
 ### Backend platform configuration
 
 The API uses built-in ASP.NET Core Problem Details and centralized exception handling. Unexpected failures return a generic `application/problem+json` response with a trace identifier; internal exception details are not returned to clients.
 
-Future PokéAPI integration is configured through:
+The PokéAPI client is configured through:
 
 ```json
 {
@@ -125,14 +146,7 @@ The backend builds a lightweight searchable index from controlled pages of the P
 
 Favorites use Entity Framework Core and a local SQLite database. The default connection string is `Data Source=pokedex.db` under `ConnectionStrings:PokedexDatabase`. Override it through standard ASP.NET Core configuration such as `ConnectionStrings__PokedexDatabase`. Runtime `.db`, `.db-wal`, and `.db-shm` files are ignored by Git.
 
-Restore the pinned EF tool and apply migrations before starting the API:
-
-```shell
-dotnet tool restore
-dotnet ef database update \
-  --project src/backend/Pokedex.Infrastructure \
-  --startup-project src/backend/Pokedex.Api
-```
+Follow the [local API startup steps](#terminal-1--api) to apply migrations.
 
 Create future tracked migrations with:
 
@@ -281,18 +295,7 @@ Recommended `main` branch protection should require **Backend**, **Frontend**, *
 
 ## Frontend development
 
-The frontend requires Node.js 24, as defined in `.nvmrc`.
-
-From the repository root:
-
-```shell
-nvm use
-cd src/frontend/pokedex-web
-npm install
-npm run dev
-```
-
-Vite serves the application at <http://localhost:5173>. During local development, requests to `/api` and `/health` are proxied to the ASP.NET Core API at <https://localhost:7191>. The backend must be running for the live connectivity status to report that the API is available.
+Follow the [local startup guide](#run-locally-without-docker) to start both applications.
 
 The home page requests `/api/pokemon` through that proxy and displays a responsive card grid. Its search field waits 300 milliseconds after typing before requesting `/api/pokemon/search`. Search and pagination state use `/?query=pika&page=1`; new and cleared searches reset to page 1, while pagination preserves the query. Refresh and browser back/forward restore both values. The Vue application never calls PokéAPI directly.
 
@@ -301,19 +304,6 @@ Favorite controls on cards and details use a shared Pinia store backed by SQLite
 Each card links to `/pokemon/{name}`. The route supports direct navigation and refresh, displays explicit metric measurements, types, abilities, and base stats, and provides dedicated loading, not-found, retry, and image-fallback states.
 
 The frontend uses a responsive handheld Pokédex-inspired design. Its title lettering is an original CSS treatment built from local system fonts, colored stroke, and shadow effects; it does not download or bundle a proprietary Pokémon logo font.
-
-To run both applications, start the backend in one terminal and the frontend in another:
-
-```shell
-dotnet run --project src/backend/Pokedex.Api --launch-profile https
-```
-
-```shell
-nvm use
-cd src/frontend/pokedex-web
-npm install
-npm run dev
-```
 
 Frontend verification commands:
 
