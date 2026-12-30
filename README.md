@@ -1,4 +1,4 @@
-# Pokedex Lab!
+# Pokedex Lab
 
 Pokedex Lab is a learning-focused full-stack application built with:
 
